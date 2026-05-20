@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operation Burning Steppe — Game Theory Dashboard | DAY 1547</title>
+<style>
+:root {
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c2128; --border:#30363d;
+  --text:#c9d1d9; --text-bright:#f0f6fc; --muted:#8b949e;
+  --red:#f85149; --amber:#d29922; --green:#3fb950; --blue:#58a6ff; --purple:#a371f7;
+  --crit-bg:rgba(248,81,73,.08); --warn-bg:rgba(210,153,34,.08);
+  --info-bg:rgba(88,166,255,.08); --pos-bg:rgba(63,185,80,.08);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.55; min-height:100vh; }
+.container { max-width:1400px; margin:0 auto; padding:0 24px; }
+
+/* Ticker */
+.ticker-wrap { background:#000; border-bottom:1px solid var(--border); overflow:hidden; padding:8px 0; }
+.ticker { display:inline-flex; white-space:nowrap; animation:scroll 180s linear infinite; }
+.ticker span { padding:0 32px; font-size:13px; color:var(--text); }
+.ticker span.crit { color:var(--red); }
+.ticker span.warn { color:var(--amber); }
+.ticker span.pos { color:var(--green); }
+.ticker span.info { color:var(--blue); }
+@keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+/* Header */
+header { padding:28px 0 16px; border-bottom:1px solid var(--border); }
+h1 { font-size:28px; color:var(--text-bright); font-weight:700; letter-spacing:-0.3px; }
+h1 .day-badge { background:var(--red); color:#fff; padding:3px 10px; border-radius:6px; font-size:18px; margin-left:10px; font-weight:600; }
+.meta-line { color:var(--muted); font-size:13px; margin-top:8px; }
+.badges { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.badge { padding:5px 12px; border-radius:20px; font-size:12px; font-weight:600; border:1px solid; }
+.badge.crit { color:var(--red); border-color:var(--red); background:var(--crit-bg); }
+.badge.warn { color:var(--amber); border-color:var(--amber); background:var(--warn-bg); }
+.badge.info { color:var(--blue); border-color:var(--blue); background:var(--info-bg); }
+
+/* Tabs */
+.tabs { display:flex; gap:4px; margin-top:24px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.tab { padding:11px 18px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab:hover { color:var(--text-bright); }
+.tab.active { color:var(--text-bright); border-bottom-color:var(--red); }
+.tab-panel { display:none; padding:24px 0; }
+.tab-panel.active { display:block; }
+
+/* Metric tiles */
+.grid-8 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:18px 0; }
+@media (max-width:900px){ .grid-8{grid-template-columns:repeat(2,1fr)} }
+.tile { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }
+.tile .label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+.tile .value { font-size:22px; color:var(--text-bright); font-weight:700; margin-top:6px; }
+.tile .delta { font-size:11px; margin-top:4px; }
+.tile .delta.up { color:var(--red); }
+.tile .delta.down { color:var(--green); }
+.tile .delta.neutral { color:var(--muted); }
+
+/* Cards */
+.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:20px; margin:14px 0; }
+.card h2 { font-size:16px; color:var(--text-bright); margin-bottom:12px; font-weight:600; }
+.card h3 { font-size:14px; color:var(--text-bright); margin:10px 0 6px; font-weight:600; }
+.card p { font-size:14px; margin-bottom:10px; color:var(--text); }
+.classification { background:var(--panel-2); border-left:3px solid var(--purple); padding:12px 14px; margin-top:14px; border-radius:0 6px 6px 0; }
+.classification .lbl { color:var(--purple); font-size:11px; text-transform:uppercase; letter-spacing:.6px; font-weight:600; margin-bottom:4px; }
+
+/* Intel alerts */
+.alert { background:var(--panel); border-left:3px solid var(--border); padding:14px 16px; margin:10px 0; border-radius:0 8px 8px 0; }
+.alert.crit { border-left-color:var(--red); background:linear-gradient(90deg,var(--crit-bg),var(--panel) 60%); }
+.alert.warn { border-left-color:var(--amber); background:linear-gradient(90deg,var(--warn-bg),var(--panel) 60%); }
+.alert.info { border-left-color:var(--blue); background:linear-gradient(90deg,var(--info-bg),var(--panel) 60%); }
+.alert.pos { border-left-color:var(--green); background:linear-gradient(90deg,var(--pos-bg),var(--panel) 60%); }
+.alert-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; gap:10px; }
+.alert-title { font-weight:600; color:var(--text-bright); font-size:14px; }
+.alert-time { color:var(--muted); font-size:11px; white-space:nowrap; }
+.alert p { font-size:13px; color:var(--text); }
+.alert .src { color:var(--muted); font-size:11px; margin-top:8px; font-style:italic; }
+
+/* Players */
+.players-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px; }
+@media (max-width:900px){ .players-grid{grid-template-columns:1fr} }
+.player { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.player .ph { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.player .flag { font-size:22px; }
+.player .name { font-weight:700; color:var(--text-bright); font-size:15px; }
+.bars { display:grid; grid-template-columns:auto 1fr auto; gap:8px 10px; align-items:center; margin-bottom:12px; }
+.bars .b-lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+.bars .b-trk { background:var(--panel-2); height:6px; border-radius:3px; overflow:hidden; }
+.bars .b-fill { height:100%; border-radius:3px; }
+.bars .b-val { font-size:11px; color:var(--text); font-variant-numeric:tabular-nums; width:32px; text-align:right; }
+.player .update { font-size:13px; color:var(--text); margin-bottom:10px; }
+.player .tags { display:flex; gap:6px; flex-wrap:wrap; }
+.player .tag { background:var(--panel-2); color:var(--text); padding:3px 9px; border-radius:12px; font-size:11px; border:1px solid var(--border); }
+
+/* Payoff matrix */
+.matrix-selector { display:flex; gap:10px; margin-bottom:18px; align-items:center; }
+.matrix-selector label { color:var(--muted); font-size:13px; }
+.matrix-selector select { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:8px 12px; font-size:13px; min-width:320px; }
+.matrix-wrap { overflow-x:auto; margin:14px 0; }
+table.payoff { width:100%; border-collapse:collapse; min-width:560px; }
+table.payoff th, table.payoff td { padding:14px; text-align:center; border:1px solid var(--border); }
+table.payoff th { background:var(--panel-2); color:var(--text-bright); font-size:12px; font-weight:600; }
+table.payoff td { background:var(--panel); font-size:12px; color:var(--text); }
+table.payoff td.nash { background:rgba(88,166,255,.18); }
+table.payoff td.pareto { background:rgba(63,185,80,.18); }
+table.payoff td.nash.pareto { background:linear-gradient(135deg,rgba(88,166,255,.22),rgba(63,185,80,.22)); }
+.legend { display:flex; gap:18px; font-size:12px; margin-top:8px; color:var(--muted); }
+.legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:middle; margin-right:6px; }
+.legend .sw.nash { background:rgba(88,166,255,.6); }
+.legend .sw.pareto { background:rgba(63,185,80,.6); }
+
+/* Escalation ladder */
+.ladder { display:flex; flex-direction:column-reverse; gap:8px; margin-top:14px; }
+.rung { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px 16px; cursor:pointer; transition:all .15s; }
+.rung:hover { border-color:var(--text-bright); }
+.rung.passed { opacity:.62; border-left:3px solid var(--green); }
+.rung.passed .num { color:var(--green); }
+.rung.current { border-left:3px solid var(--red); box-shadow:0 0 18px rgba(248,81,73,.35); }
+.rung.current .num { color:var(--red); animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+.rung.future { opacity:.55; border-left:3px solid var(--border); }
+.rung-head { display:flex; align-items:center; gap:14px; }
+.num { font-size:18px; font-weight:700; min-width:30px; }
+.rname { font-weight:600; color:var(--text-bright); font-size:14px; flex:1; }
+.rstatus { font-size:11px; padding:3px 9px; border-radius:10px; font-weight:600; }
+.rstatus.passed { background:rgba(63,185,80,.18); color:var(--green); }
+.rstatus.current { background:rgba(248,81,73,.18); color:var(--red); }
+.rstatus.future { background:var(--panel-2); color:var(--muted); }
+.rung-body { display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:13px; color:var(--text); }
+.rung.open .rung-body { display:block; }
+
+/* Map */
+.map-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; margin:14px 0; }
+.map-wrap svg { width:100%; height:auto; max-width:1000px; display:block; margin:0 auto; }
+.fronts { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:14px; }
+@media (max-width:900px){ .fronts{grid-template-columns:1fr} }
+.front { background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.front h4 { color:var(--text-bright); font-size:13px; margin-bottom:6px; }
+.front p { font-size:12px; color:var(--text); }
+.front .stat { font-size:11px; color:var(--muted); margin-top:6px; }
+
+/* Equilibria */
+.eq-tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+@media (max-width:900px){ .eq-tiles{grid-template-columns:repeat(2,1fr)} }
+.eq-tile { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; border-top:3px solid; }
+.eq-tile.neg { border-top-color:var(--blue); }
+.eq-tile.fro { border-top-color:var(--amber); }
+.eq-tile.uvi { border-top-color:var(--green); }
+.eq-tile.esc { border-top-color:var(--red); }
+.eq-name { font-size:13px; color:var(--text-bright); font-weight:600; }
+.eq-prob { font-size:30px; font-weight:700; margin-top:6px; font-variant-numeric:tabular-nums; }
+.eq-tile.neg .eq-prob { color:var(--blue); }
+.eq-tile.fro .eq-prob { color:var(--amber); }
+.eq-tile.uvi .eq-prob { color:var(--green); }
+.eq-tile.esc .eq-prob { color:var(--red); }
+.eq-trend { font-size:11px; color:var(--muted); margin-top:4px; }
+.chart-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin:18px 0; }
+.chart-wrap h3 { color:var(--text-bright); font-size:15px; margin-bottom:8px; }
+.chart-wrap .sub { color:var(--muted); font-size:12px; margin-bottom:14px; }
+#eqCanvas { width:100%; height:340px; background:var(--panel-2); border-radius:6px; cursor:crosshair; }
+.chart-legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; }
+.chart-legend .leg { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; font-size:12px; color:var(--text); }
+.chart-legend .leg.off { opacity:.35; text-decoration:line-through; }
+.chart-legend .dot { width:10px; height:10px; border-radius:50%; }
+.eq-analysis { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
+@media (max-width:900px){ .eq-analysis{grid-template-columns:1fr} }
+.eq-card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; border-left:3px solid; }
+.eq-card.neg { border-left-color:var(--blue); }
+.eq-card.fro { border-left-color:var(--amber); }
+.eq-card.uvi { border-left-color:var(--green); }
+.eq-card.esc { border-left-color:var(--red); }
+.eq-card h4 { color:var(--text-bright); font-size:14px; margin-bottom:8px; }
+.eq-card p { font-size:13px; }
+.eq-card ul { margin:8px 0 0 18px; font-size:13px; color:var(--text); }
+
+footer { margin-top:40px; padding:20px 0; border-top:1px solid var(--border); color:var(--muted); font-size:12px; text-align:center; }
+footer a { color:var(--blue); text-decoration:none; }
+</style>
+</head>
+<body>
+
+<div class="ticker-wrap">
+<div class="ticker">
+<span class="crit">⚠ DAY 1547 · Pokrovsk under 10km threat — Russian assault axes converge from east + southeast</span>
+<span>● Geneva Round III concludes inconclusive — Donbas + Zaporizhzhia NPP remain sticking points</span>
+<span class="warn">● US pushing for ceasefire framework by June 2026 deadline — Lavrov rejects "over-enthusiastic perceptions"</span>
+<span class="pos">✓ Black Sea Fleet completes withdrawal from Sevastopol to Novorossiysk under drone pressure</span>
+<span class="info">● EU short-term Russian LNG ban entered force Apr 25; pipeline ban June 17</span>
+<span>● 9,870 kamikaze drones launched at Ukraine in past 24h — record single-day total</span>
+<span class="warn">● UN OHCHR: 60,659 verified civilian casualties since Feb 2022 (13,883 deaths)</span>
+<span>● 5.9M refugees abroad · 3.7M IDPs · 10.8M Ukrainians need humanitarian aid in 2026</span>
+<span class="pos">✓ Poland defense spending hits 4.48% GDP — highest in NATO</span>
+<span class="info">● Wheat futures $6.60/bu — tightest US supply outlook since 2024</span>
+<span class="crit">⚠ Dnipro + Odesa hit by sustained drone-missile barrages — 11 killed, 200 injured last 72h</span>
+<span>● Kremlin narrative pivots to Middle East — blending propaganda streams to dilute Ukraine focus</span>
+<span class="warn">● Zaporizhzhia NPP status remains contested in negotiating texts — IAEA presence ongoing</span>
+<span class="info">● NewsGuard tracking 561 active Russia-Ukraine disinformation sites</span>
+<!-- duplicate for seamless loop -->
+<span class="crit">⚠ DAY 1547 · Pokrovsk under 10km threat — Russian assault axes converge from east + southeast</span>
+<span>● Geneva Round III concludes inconclusive — Donbas + Zaporizhzhia NPP remain sticking points</span>
+<span class="warn">● US pushing for ceasefire framework by June 2026 deadline — Lavrov rejects "over-enthusiastic perceptions"</span>
+<span class="pos">✓ Black Sea Fleet completes withdrawal from Sevastopol to Novorossiysk under drone pressure</span>
+<span class="info">● EU short-term Russian LNG ban entered force Apr 25; pipeline ban June 17</span>
+<span>● 9,870 kamikaze drones launched at Ukraine in past 24h — record single-day total</span>
+<span class="warn">● UN OHCHR: 60,659 verified civilian casualties since Feb 2022 (13,883 deaths)</span>
+<span>● 5.9M refugees abroad · 3.7M IDPs · 10.8M Ukrainians need humanitarian aid in 2026</span>
+<span class="pos">✓ Poland defense spending hits 4.48% GDP — highest in NATO</span>
+<span class="info">● Wheat futures $6.60/bu — tightest US supply outlook since 2024</span>
+<span class="crit">⚠ Dnipro + Odesa hit by sustained drone-missile barrages — 11 killed, 200 injured last 72h</span>
+<span>● Kremlin narrative pivots to Middle East — blending propaganda streams to dilute Ukraine focus</span>
+<span class="warn">● Zaporizhzhia NPP status remains contested in negotiating texts — IAEA presence ongoing</span>
+<span class="info">● NewsGuard tracking 561 active Russia-Ukraine disinformation sites</span>
+</div>
+</div>
+
+<div class="container">
+<header>
+<h1>Operation Burning Steppe — Game Theory Dashboard <span class="day-badge">DAY 1547</span></h1>
+<div class="meta-line">2026-05-20 · Geneva Round III concludes inconclusive · Pokrovsk salient narrows · BSF Sevastopol→Novorossiysk withdrawal complete</div>
+<div class="badges">
+<div class="badge crit">RUNG 4 · FULL-SCALE WAR · ACTIVE</div>
+<div class="badge warn">NEGOTIATION TRACK · STALLED</div>
+<div class="badge info">EU GAS ENDGAME · PHASE I</div>
+</div>
+
+<nav class="tabs">
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="intel">Intel Feed</button>
+<button class="tab" data-tab="players">Players</button>
+<button class="tab" data-tab="payoff">Payoff Matrix</button>
+<button class="tab" data-tab="ladder">Escalation Ladder</button>
+<button class="tab" data-tab="map">Situation Map</button>
+<button class="tab" data-tab="eq">Equilibria</button>
+</nav>
+</header>
+
+<!-- OVERVIEW -->
+<section class="tab-panel active" id="overview">
+<div class="grid-8">
+<div class="tile"><div class="label">Frontline Length</div><div class="value">1,247 km</div><div class="delta neutral">No net shift week-over-week</div></div>
+<div class="tile"><div class="label">Russian Losses / Day</div><div class="value">~1,140</div><div class="delta up">↑ Pokrovsk grinder accelerating</div></div>
+<div class="tile"><div class="label">Western Aid Pipeline</div><div class="value">$324 B</div><div class="delta down">Slowing; US tranches conditional</div></div>
+<div class="tile"><div class="label">Energy Leverage (RU→EU)</div><div class="value">13% → 0</div><div class="delta down">Pipeline ban effective June 17</div></div>
+<div class="tile"><div class="label">Grain Corridor</div><div class="value">Operational</div><div class="delta neutral">Ukrainian-secured route stable</div></div>
+<div class="tile"><div class="label">NATO 5% Commitment</div><div class="value">2035 target</div><div class="delta neutral">All allies ≥ 2% in 2025</div></div>
+<div class="tile"><div class="label">Sanctions Packages</div><div class="value">19th active</div><div class="delta up">Secondary enforcement tightening</div></div>
+<div class="tile"><div class="label">Nuclear Risk Index</div><div class="value">3.4 / 10</div><div class="delta neutral">Elevated, no signal change</div></div>
+</div>
+
+<div class="card">
+<h2>Conflict Snapshot — Day 1547</h2>
+<p>Day 1547 finds the Russia-Ukraine war locked into a high-intensity attrition equilibrium with a parallel diplomatic track that is real but not converging. The Pokrovsk axis is now the central operational story: Russian forces have closed to under 10 km at points, but the cost in armour, infantry, and drone losses has been consistent with the slow-grind pattern observed since late 2023. Ukrainian defensive lines have not collapsed, and the lateral logistics around Dobropillia remain intact, but the salient is the thinnest it has been since the fall of Avdiivka. North of the line, Russian forces have made marginal gains in the Kupiansk direction without operational consequence. South, the Zaporizhzhia front is largely static; the Black Sea theatre has reversed in Ukraine's favour with the completion of the Black Sea Fleet relocation from Sevastopol to Novorossiysk under sustained Ukrainian drone-and-missile pressure — a strategic-level result hidden inside an otherwise grinding picture.</p>
+<p>The diplomatic track is the dominant non-kinetic story. The 17–18 February Geneva round was the third trilateral US-Ukraine-Russia meeting in seven weeks, and like the UAE and Swiss rounds before it, it ended without breakthrough on the two structural blockers: the legal status of Russian-occupied Donbas territory, and the operational and ownership status of the Zaporizhzhia Nuclear Power Plant. The US continues to push for a ceasefire framework by June 2026; Lavrov has publicly disavowed "over-enthusiastic perceptions." The negotiating gap is not closing, but the talks are not collapsing either — a state consistent with a Korean-style frozen-conflict trajectory if neither side achieves an asymmetric battlefield outcome by autumn.</p>
+<div class="classification">
+<div class="lbl">Game-Theoretic Classification</div>
+<strong>Asymmetric attrition war with parallel signalling track</strong> — primary game is a costly multi-period war of attrition (Russia bidding territory-for-time, Ukraine bidding time-for-degradation). Secondary game is a cheap-talk signalling game between Washington, Moscow, and Kyiv around the shape of a ceasefire; informational structure remains "common knowledge of disagreement" on territory and nuclear infrastructure. Tertiary game is the EU energy-decoupling commitment device — credible because of legal sequencing, increasingly irreversible. No equilibrium has dominated since Q4 2024; current state remains a coordination failure on the Pareto frontier.
+</div>
+</div>
+</section>
+
+<!-- INTEL FEED -->
+<section class="tab-panel" id="intel">
+<div class="alert crit">
+<div class="alert-head"><div class="alert-title">Pokrovsk Salient — Russian Forces Within Artillery Range of Lateral Logistics</div><div class="alert-time">2026-05-20 · 04:20 UTC</div></div>
+<p>Russian assault axes from Selydove and Novooleksandrivka have closed Pokrovsk encirclement distance to under 10 km at the southern shoulder. Ukrainian General Staff repulsed 26 assault actions overnight along the Bilytske–Rodynske–Pokrovsk–Kotlyne arc. Loss of Pokrovsk would compromise the H-15 highway and force a 30–40 km Ukrainian withdrawal to the Pavlohrad line.</p>
+<div class="src">Source: Ukrainian General Staff briefing · cross-referenced ISW, DeepState OSINT</div>
+</div>
+<div class="alert warn">
+<div class="alert-head"><div class="alert-title">Geneva III Concludes Without Breakthrough — Donbas + ZNPP Remain Unbridged</div><div class="alert-time">2026-02-18 · 19:00 UTC</div></div>
+<p>The third round of US-Ukraine-Russia trilateral talks in Geneva closed without movement on the two structural questions. Ukrainian lead Umerov characterised talks as "focused on practical issues and mechanics"; a Russian-side source said the room was "very tense." Lavrov rejected "over-enthusiastic perceptions of progress." Next round targeted for late spring.</p>
+<div class="src">Source: Geneva readout, ICPS, Moscow Times</div>
+</div>
+<div class="alert pos">
+<div class="alert-head"><div class="alert-title">Black Sea Fleet Withdrawal from Sevastopol Reported Complete</div><div class="alert-time">2026-05-15</div></div>
+<p>Open-source naval tracking confirms relocation of the last major surface combatants from Sevastopol to Novorossiysk. Ukrainian naval drone and Storm Shadow / Neptune missile strikes have made Sevastopol strategically untenable as a forward Black Sea Fleet base. Crimea now functions primarily as a logistical liability rather than a power projection asset.</p>
+<div class="src">Source: Ukrainian Navy, MarineTraffic correlation, Black Sea satellite imagery</div>
+</div>
+<div class="alert info">
+<div class="alert-head"><div class="alert-title">EU Russian LNG Short-Term Contract Ban Now in Force</div><div class="alert-time">2026-04-25</div></div>
+<p>Phase I of the EU regulation banning Russian LNG under short-term contracts (concluded before 17 June 2025) entered force. Pipeline gas ban under same contract class follows 17 June 2026. Long-term contract grace period runs to 1 January 2027 (LNG) and 30 September 2027 (pipeline). EU storage at 82.8% provides operational buffer through transition.</p>
+<div class="src">Source: Council of the EU regulation 2026/118</div>
+</div>
+<div class="alert crit">
+<div class="alert-head"><div class="alert-title">Dnipro and Odesa Hit by Sustained Drone-Missile Barrage</div><div class="alert-time">2026-05-17 to 2026-05-19</div></div>
+<p>Over the past 72 hours, frontline-adjacent and rear-area strikes killed at least 11 civilians and injured nearly 200, including five children. Dnipro and Odesa absorbed the bulk of the impact; Shahed-derivative and cruise missile mix observed. Energy substations were a co-priority target — third sustained attack on grid this month.</p>
+<div class="src">Source: UN OHCHR, State Emergency Service of Ukraine</div>
+</div>
+<div class="alert warn">
+<div class="alert-head"><div class="alert-title">Kremlin Narrative Pivot Toward Middle East as Distraction Vector</div><div class="alert-time">2026-05-18</div></div>
+<p>NewsGuard and EUvsDisinfo independently report a measurable shift in Russian state-media output toward blending Middle East war coverage with anti-Ukraine framing. Pattern: Ukrainian aid recipients framed as "diverted" from regional humanitarian needs; Western fatigue narrative reinforced. 561 active disinformation sites currently tracked. Counter-narrative response in Global South is uneven.</p>
+<div class="src">Source: NewsGuard Special Report, EUvsDisinfo, BBC Verify</div>
+</div>
+<div class="alert info">
+<div class="alert-head"><div class="alert-title">NATO Defense Spending Convergence Above 2% — Eastern Flank Leading</div><div class="alert-time">2026-Q1 Composite</div></div>
+<p>All NATO allies exceeded the 2% GDP threshold in 2025; European allies and Canada raised aggregate spending 20% year-over-year. Poland leads at 4.48% GDP, followed by Lithuania (4.0%) and Latvia (3.73%). The Hague 5%-by-2035 commitment (3.5% core + 1.5% adjacent) is now the operative trajectory. Defense-industrial base ramp remains the binding constraint.</p>
+<div class="src">Source: NATO defence expenditure tracker, Atlantic Council</div>
+</div>
+</section>
+
+<!-- PLAYERS -->
+<section class="tab-panel" id="players">
+<div class="players-grid">
+<div class="player">
+<div class="ph"><span class="flag">🇺🇦</span><span class="name">Ukraine</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:68%;background:#3fb950"></div></div><span class="b-val">68</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:42%;background:#f85149"></div></div><span class="b-val">42</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:78%;background:#3fb950"></div></div><span class="b-val">78</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:71%;background:#3fb950"></div></div><span class="b-val">71</span></div>
+<div class="update">Holding the Pokrovsk salient under sustained pressure; deep-strike campaign and BSF dislocation are net wins. Mobilisation pressure rising; Western pipeline conditional. Negotiating posture: territorial freeze acceptable only with hard security guarantees.</div>
+<div class="tags"><span class="tag">Defensive grind</span><span class="tag">Asymmetric strike</span><span class="tag">EU accession track</span><span class="tag">Mobilisation strain</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇷🇺</span><span class="name">Russia</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:54%;background:#d29922"></div></div><span class="b-val">54</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:51%;background:#d29922"></div></div><span class="b-val">51</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:35%;background:#f85149"></div></div><span class="b-val">35</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:58%;background:#d29922"></div></div><span class="b-val">58</span></div>
+<div class="update">Slow advance at Pokrovsk priced at heavy losses. War-economy still functional; secondary sanctions tightening. BSF withdrawal from Sevastopol is a strategic loss masked by tactical advances. Negotiating posture: maximalist on territory, instrumental on talks.</div>
+<div class="tags"><span class="tag">Attrition strategy</span><span class="tag">War economy</span><span class="tag">Nuclear signalling</span><span class="tag">Internal political stability</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇺🇸</span><span class="name">United States</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:62%;background:#d29922"></div></div><span class="b-val">62</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:68%;background:#3fb950"></div></div><span class="b-val">68</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:71%;background:#3fb950"></div></div><span class="b-val">71</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:48%;background:#d29922"></div></div><span class="b-val">48</span></div>
+<div class="update">Trilateral track owner; June 2026 ceasefire deadline as forcing focal point. Aid tranches conditional. Domestic appetite for open-ended commitment thinning. Long-game posture: ceasefire + security guarantees, not victory.</div>
+<div class="tags"><span class="tag">Trilateral lead</span><span class="tag">Conditional aid</span><span class="tag">June deadline</span><span class="tag">Election overhang</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇪🇺</span><span class="name">European Union / NATO</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:58%;background:#d29922"></div></div><span class="b-val">58</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:74%;background:#3fb950"></div></div><span class="b-val">74</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:76%;background:#3fb950"></div></div><span class="b-val">76</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:62%;background:#d29922"></div></div><span class="b-val">62</span></div>
+<div class="update">Energy decoupling regulation now operative (Russian LNG short-term ban in force Apr 25; pipeline ban June 17). NATO 5%-by-2035 commitment locked in The Hague. Defense-industrial ramp the binding constraint. Ukraine EU accession on a phased track.</div>
+<div class="tags"><span class="tag">Energy endgame</span><span class="tag">5% defence</span><span class="tag">Phased accession</span><span class="tag">DI ramp</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇨🇳</span><span class="name">China</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:52%;background:#d29922"></div></div><span class="b-val">52</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:82%;background:#3fb950"></div></div><span class="b-val">82</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:64%;background:#d29922"></div></div><span class="b-val">64</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:71%;background:#3fb950"></div></div><span class="b-val">71</span></div>
+<div class="update">Strategic partnership without formal alliance — preserves Western trade access while extracting maximum terms from a constrained Russia. Diplomatic posture: "neutral facilitator," actual posture: structural beneficiary. Taiwan calculus updated by observation of Russian military performance.</div>
+<div class="tags"><span class="tag">Hedged alignment</span><span class="tag">Discounted hydrocarbons</span><span class="tag">Taiwan watch</span><span class="tag">Structural beneficiary</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇹🇷</span><span class="name">Turkey</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:58%;background:#d29922"></div></div><span class="b-val">58</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:48%;background:#d29922"></div></div><span class="b-val">48</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:67%;background:#3fb950"></div></div><span class="b-val">67</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:52%;background:#d29922"></div></div><span class="b-val">52</span></div>
+<div class="update">Bayraktar exports normalised long ago; grain corridor brokerage waning since Ukrainian-secured route stabilised. Bosphorus regime invoked under Montreux. Domestic economic fragility constrains foreign-policy bandwidth. NATO member but not aligned on every file.</div>
+<div class="tags"><span class="tag">NATO member</span><span class="tag">Drone supplier</span><span class="tag">Bosphorus gatekeeper</span><span class="tag">Independent posture</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇧🇾</span><span class="name">Belarus</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:28%;background:#f85149"></div></div><span class="b-val">28</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:24%;background:#f85149"></div></div><span class="b-val">24</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:18%;background:#f85149"></div></div><span class="b-val">18</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:42%;background:#f85149"></div></div><span class="b-val">42</span></div>
+<div class="update">Russian staging ground for ground forces and nuclear-capable Iskander/Oreshnik systems. Lukashenko regime fully dependent. Border instrumentalisation with Poland/Lithuania continues as hybrid pressure tool. Domestic stability low but enforced.</div>
+<div class="tags"><span class="tag">Staging ground</span><span class="tag">IRBM host</span><span class="tag">Hybrid tool</span><span class="tag">Sanctioned regime</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🇵🇱🇷🇴🇧🇬</span><span class="name">Eastern Flank NATO</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:62%;background:#d29922"></div></div><span class="b-val">62</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:58%;background:#d29922"></div></div><span class="b-val">58</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:68%;background:#3fb950"></div></div><span class="b-val">68</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:64%;background:#d29922"></div></div><span class="b-val">64</span></div>
+<div class="update">Poland leads NATO at 4.48% GDP defence spending; Baltic states above 3%. Refugee burden largely absorbed but politically priced in. Military pre-positioning and Air Defence/IAMDS integration is the operational deliverable.</div>
+<div class="tags"><span class="tag">Frontline state</span><span class="tag">High defence %</span><span class="tag">Refugee absorbed</span><span class="tag">IAMDS</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🌍</span><span class="name">Global South</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:30%;background:#f85149"></div></div><span class="b-val">30</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:54%;background:#d29922"></div></div><span class="b-val">54</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:58%;background:#d29922"></div></div><span class="b-val">58</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:62%;background:#d29922"></div></div><span class="b-val">62</span></div>
+<div class="update">Mostly non-aligned in UNGA voting; sanctions circumvention at the margin (parallel imports, ruble settlement, oil-cap arbitrage). Food security tail risk from grain markets is the binding constraint. BRICS+ expansion is a watch indicator, not a counter-bloc yet.</div>
+<div class="tags"><span class="tag">Non-aligned</span><span class="tag">Sanctions arbitrage</span><span class="tag">Food security</span><span class="tag">BRICS+ watch</span></div>
+</div>
+<div class="player">
+<div class="ph"><span class="flag">🏴</span><span class="name">Wagner / Russian Irregulars</span></div>
+<div class="bars"><span class="b-lbl">Military</span><div class="b-trk"><div class="b-fill" style="width:34%;background:#f85149"></div></div><span class="b-val">34</span><span class="b-lbl">Economic</span><div class="b-trk"><div class="b-fill" style="width:28%;background:#f85149"></div></div><span class="b-val">28</span><span class="b-lbl">Diplomatic</span><div class="b-trk"><div class="b-fill" style="width:12%;background:#f85149"></div></div><span class="b-val">12</span><span class="b-lbl">Domestic</span><div class="b-trk"><div class="b-fill" style="width:22%;background:#f85149"></div></div><span class="b-val">22</span></div>
+<div class="update">Post-Prigozhin restructuring under Africa Corps / GRU oversight largely complete. Africa operations continue (Mali, CAR, Burkina Faso) as strategic-influence wing. PMC presence in Ukraine reduced from 2022–2023 peak; replaced by Storm-V penal units and Akhmat formations.</div>
+<div class="tags"><span class="tag">Africa Corps</span><span class="tag">Post-Prigozhin</span><span class="tag">Penal units</span><span class="tag">Influence ops</span></div>
+</div>
+</div>
+</section>
+
+<!-- PAYOFF -->
+<section class="tab-panel" id="payoff">
+<div class="card">
+<h2>Strategic Dyads — Payoff Matrices</h2>
+<div class="matrix-selector">
+<label for="dyadSel">Strategic dyad:</label>
+<select id="dyadSel">
+<option value="0">1. Russia vs Ukraine — Territorial Settlement</option>
+<option value="1">2. Russia vs NATO — Escalation Calculus</option>
+<option value="2">3. Ukraine vs EU — Integration Timeline</option>
+<option value="3">4. Russia vs China — Alliance Depth</option>
+<option value="4">5. NATO vs Global South — Sanctions Coalition</option>
+</select>
+</div>
+<div id="matrixHost"></div>
+<div class="legend">
+<div><span class="sw nash"></span>Nash equilibrium</div>
+<div><span class="sw pareto"></span>Pareto-optimal cell</div>
+</div>
+</div>
+</section>
+
+<!-- LADDER -->
+<section class="tab-panel" id="ladder">
+<div class="card">
+<h2>Escalation Ladder — Schelling Model (9 Rungs)</h2>
+<p style="color:var(--muted);font-size:13px;margin-bottom:6px;">Current position: <strong style="color:var(--red);">Rung 4 — Full-Scale Conventional War</strong>. Rungs are climbed via deliberate signalling or accidental crossing; descent requires explicit negotiated rollback.</p>
+<div class="ladder" id="ladderHost"></div>
+</div>
+</section>
+
+<!-- MAP -->
+<section class="tab-panel" id="map">
+<div class="map-wrap">
+<svg viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+<rect width="6" height="6" fill="#7d2222"/>
+<line x1="0" y1="0" x2="0" y2="6" stroke="#a32a2a" stroke-width="2"/>
+</pattern>
+<linearGradient id="ua" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0" stop-color="#1d3a5c"/><stop offset="1" stop-color="#16314c"/>
+</linearGradient>
+</defs>
+<!-- backdrop -->
+<rect width="1000" height="700" fill="#0d1117"/>
+<!-- title -->
+<text x="500" y="32" text-anchor="middle" fill="#f0f6fc" font-size="18" font-weight="700">Russia-Ukraine Theatre — Day 1547</text>
+<text x="500" y="52" text-anchor="middle" fill="#8b949e" font-size="11">Schematic · not to geographic scale</text>
+<!-- Belarus -->
+<polygon points="190,140 380,135 410,210 220,225" fill="#3a2a1a" stroke="#6b4a26" stroke-width="1.5"/>
+<text x="300" y="185" text-anchor="middle" fill="#d29922" font-size="14" font-weight="700">BELARUS</text>
+<text x="300" y="202" text-anchor="middle" fill="#8b949e" font-size="10">staging · IRBM hosting</text>
+<!-- Russia (large block to east) -->
+<polygon points="720,90 980,90 980,560 740,560 720,420 700,300 720,170" fill="#3a1a1a" stroke="#7d2222" stroke-width="1.5"/>
+<text x="860" y="270" text-anchor="middle" fill="#f85149" font-size="18" font-weight="700">RUSSIA</text>
+<text x="860" y="292" text-anchor="middle" fill="#8b949e" font-size="10">Western/Southern Mil Districts</text>
+<!-- Occupied territories (Crimea, Donbas, Zaporizhzhia, Kherson partial) -->
+<polygon points="520,470 720,470 720,520 700,560 540,550" fill="url(#hatch)" stroke="#a32a2a" stroke-width="1"/>
+<text x="620" y="510" text-anchor="middle" fill="#f0f6fc" font-size="11" font-weight="600">OCCUPIED · DONBAS / ZAPORIZHZHIA</text>
+<!-- Crimea -->
+<polygon points="500,560 600,560 620,610 540,625 480,605" fill="url(#hatch)" stroke="#a32a2a" stroke-width="1"/>
+<text x="550" y="595" text-anchor="middle" fill="#f0f6fc" font-size="11" font-weight="600">CRIMEA</text>
+<!-- Crimea bridge -->
+<line x1="620" y1="600" x2="700" y2="600" stroke="#d29922" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="660" y="592" text-anchor="middle" fill="#d29922" font-size="9">Kerch bridge · degraded</text>
+<!-- Free Ukraine -->
+<polygon points="220,225 410,210 540,250 580,330 540,470 480,605 400,580 280,500 230,400 215,310" fill="url(#ua)" stroke="#58a6ff" stroke-width="1.5"/>
+<text x="380" y="380" text-anchor="middle" fill="#58a6ff" font-size="20" font-weight="700">UKRAINE</text>
+<text x="380" y="402" text-anchor="middle" fill="#c9d1d9" font-size="11">free territory · Kyiv government</text>
+<!-- Cities -->
+<circle cx="350" cy="280" r="4" fill="#f0f6fc"/><text x="358" y="284" fill="#f0f6fc" font-size="11">Kyiv</text>
+<circle cx="495" cy="290" r="3" fill="#f0f6fc"/><text x="503" y="294" fill="#c9d1d9" font-size="10">Kharkiv</text>
+<circle cx="540" cy="430" r="3" fill="#f0f6fc"/><text x="548" y="434" fill="#c9d1d9" font-size="10">Pokrovsk ●</text>
+<circle cx="560" cy="475" r="3" fill="#f0f6fc"/><text x="568" y="479" fill="#c9d1d9" font-size="10">Donetsk (occ)</text>
+<circle cx="465" cy="475" r="3" fill="#f0f6fc"/><text x="473" y="479" fill="#c9d1d9" font-size="10">Zaporizhzhia</text>
+<circle cx="430" cy="510" r="3" fill="#f0f6fc"/><text x="438" y="514" fill="#c9d1d9" font-size="10">Kherson</text>
+<circle cx="350" cy="500" r="3" fill="#f0f6fc"/><text x="358" y="504" fill="#c9d1d9" font-size="10">Odesa</text>
+<circle cx="290" cy="380" r="3" fill="#f0f6fc"/><text x="298" y="384" fill="#c9d1d9" font-size="10">Dnipro</text>
+<!-- Active frontline -->
+<path d="M495 295 L520 360 L540 420 L555 470 L520 510 L470 510 L440 500" fill="none" stroke="#f85149" stroke-width="3" stroke-dasharray="8,4"/>
+<text x="475" y="345" fill="#f85149" font-size="10" font-weight="600">ACTIVE FRONT 1247 km</text>
+<!-- ZNPP marker -->
+<g transform="translate(478 475)">
+<circle r="9" fill="none" stroke="#d29922" stroke-width="2"/>
+<text x="0" y="3" text-anchor="middle" fill="#d29922" font-size="9" font-weight="700">☢</text>
+</g>
+<text x="492" y="498" fill="#d29922" font-size="10">ZNPP</text>
+<!-- Black Sea -->
+<rect x="380" y="540" width="220" height="80" fill="#0a2440" opacity=".7"/>
+<text x="490" y="585" text-anchor="middle" fill="#58a6ff" font-size="14" font-weight="600">BLACK SEA</text>
+<text x="490" y="602" text-anchor="middle" fill="#8b949e" font-size="10">grain corridor · UA-secured</text>
+<!-- Novorossiysk -->
+<circle cx="730" cy="595" r="4" fill="#f85149"/>
+<text x="740" y="600" fill="#f85149" font-size="10">Novorossiysk (BSF relocated)</text>
+<!-- NATO frontline countries (left) -->
+<g>
+<rect x="40" y="220" width="140" height="40" fill="#0a2a14" stroke="#3fb950" stroke-width="1.5"/>
+<text x="110" y="245" text-anchor="middle" fill="#3fb950" font-size="12" font-weight="700">POLAND / NATO</text>
+<rect x="40" y="270" width="140" height="34" fill="#0a2a14" stroke="#3fb950" stroke-width="1.5"/>
+<text x="110" y="291" text-anchor="middle" fill="#3fb950" font-size="11">SVK / HUN / ROU</text>
+<rect x="40" y="314" width="140" height="34" fill="#0a2a14" stroke="#3fb950" stroke-width="1.5"/>
+<text x="110" y="335" text-anchor="middle" fill="#3fb950" font-size="11">MDA (assoc.)</text>
+</g>
+<!-- Casualty box -->
+<g transform="translate(720 70)">
+<rect width="250" height="120" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="125" y="22" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">VERIFIED CIVILIAN CASUALTIES</text>
+<text x="20" y="50" fill="#8b949e" font-size="11">Killed (UN OHCHR)</text>
+<text x="230" y="50" text-anchor="end" fill="#f85149" font-size="14" font-weight="700">13,883</text>
+<text x="20" y="72" fill="#8b949e" font-size="11">Injured (UN OHCHR)</text>
+<text x="230" y="72" text-anchor="end" fill="#d29922" font-size="14" font-weight="700">46,776</text>
+<text x="20" y="94" fill="#8b949e" font-size="11">IDPs (inside UA)</text>
+<text x="230" y="94" text-anchor="end" fill="#c9d1d9" font-size="14" font-weight="700">3.7M</text>
+<text x="20" y="113" fill="#8b949e" font-size="11">Refugees abroad</text>
+<text x="230" y="113" text-anchor="end" fill="#c9d1d9" font-size="14" font-weight="700">5.9M</text>
+</g>
+<!-- Frontline metrics box -->
+<g transform="translate(40 540)">
+<rect width="290" height="130" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="145" y="22" text-anchor="middle" fill="#f0f6fc" font-size="12" font-weight="700">FRONTLINE INDICATORS — DAY 1547</text>
+<text x="14" y="48" fill="#8b949e" font-size="11">Frontline length</text>
+<text x="276" y="48" text-anchor="end" fill="#c9d1d9" font-size="12" font-weight="700">1,247 km</text>
+<text x="14" y="68" fill="#8b949e" font-size="11">Engagements / 24h (Day −17)</text>
+<text x="276" y="68" text-anchor="end" fill="#f85149" font-size="12" font-weight="700">141</text>
+<text x="14" y="88" fill="#8b949e" font-size="11">Drones launched (24h)</text>
+<text x="276" y="88" text-anchor="end" fill="#f85149" font-size="12" font-weight="700">9,870</text>
+<text x="14" y="108" fill="#8b949e" font-size="11">Russian losses (cum. est.)</text>
+<text x="276" y="108" text-anchor="end" fill="#c9d1d9" font-size="12" font-weight="700">~1.05M</text>
+<text x="14" y="125" fill="#8b949e" font-size="11">Territory occupied (current)</text>
+<text x="276" y="125" text-anchor="end" fill="#c9d1d9" font-size="12" font-weight="700">~18.4%</text>
+</g>
+</svg>
+</div>
+
+<div class="fronts">
+<div class="front"><h4>Kharkiv axis</h4><p>Largely defensive on Russian side; Kupiansk direction grinding. Vovchansk salient narrowed but not collapsed. Indicator value: low/medium.</p><div class="stat">Δ neutral · 0–0.05% terr/week</div></div>
+<div class="front"><h4>Donetsk / Pokrovsk</h4><p>Operational gravity centre. Russian assault axes from Selydove + Novooleksandrivka closing distance under 10 km. 26 assaults repulsed in last 24h. Tactical loss possible Q3 2026.</p><div class="stat">Δ Russian · 0.2–0.4% terr/week</div></div>
+<div class="front"><h4>Zaporizhzhia</h4><p>Static line. ZNPP custody remains contested in negotiating texts. Robotyne salient held. Indicator value: medium (negotiation-relevant).</p><div class="stat">Δ neutral</div></div>
+<div class="front"><h4>Kherson / Dnipro</h4><p>Right-bank Dnipro defensive. Russian artillery + drone strikes on Kherson city continue. No operational shift. Krynky bridgehead long abandoned.</p><div class="stat">Δ neutral</div></div>
+<div class="front"><h4>Crimea</h4><p>Strategic-level Ukrainian campaign succeeding: BSF Sevastopol→Novorossiysk withdrawal complete. Kerch bridge degraded. Crimean airfields under sustained strike pressure.</p><div class="stat">Δ Ukrainian · strategic</div></div>
+<div class="front"><h4>Black Sea</h4><p>Grain corridor operational on Ukrainian-secured route. Russian Black Sea Fleet dislocated. Maritime drone dominance held by Ukraine.</p><div class="stat">Δ Ukrainian · stable</div></div>
+<div class="front"><h4>Cyber / Space</h4><p>Sustained Russian + Ukrainian operations. Starlink resilience under continued GPS-spoofing pressure. Russian cyber ops on EU infrastructure normalised as background condition.</p><div class="stat">Δ neutral · sustained</div></div>
+<div class="front"><h4>Diplomatic</h4><p>Three Geneva rounds complete; no breakthrough on Donbas + ZNPP. Next round late spring. June 2026 US deadline as forcing function.</p><div class="stat">Δ active · no convergence</div></div>
+</div>
+</section>
+
+<!-- EQUILIBRIA -->
+<section class="tab-panel" id="eq">
+<div class="eq-tiles">
+<div class="eq-tile neg"><div class="eq-name">Negotiated Settlement</div><div class="eq-prob">28%</div><div class="eq-trend">↑ from 22% (Q4 2025) — Geneva track active</div></div>
+<div class="eq-tile fro"><div class="eq-name">Frozen Conflict (Korean model)</div><div class="eq-prob">44%</div><div class="eq-trend">↑ modal outcome since mid-2024</div></div>
+<div class="eq-tile uvi"><div class="eq-name">Ukrainian Victory</div><div class="eq-prob">11%</div><div class="eq-trend">↓ — full Crimea restoration unlikely near-term</div></div>
+<div class="eq-tile esc"><div class="eq-name">Russian Escalation / Wider War</div><div class="eq-prob">17%</div><div class="eq-trend">→ stable; tail risk persistent</div></div>
+</div>
+
+<div class="chart-wrap">
+<h3>Equilibrium probability trajectories — Day 1 → Day 1547</h3>
+<div class="sub">Daily Bayesian update from inflection events. Click legend entries to toggle series. Hover for exact values.</div>
+<canvas id="eqCanvas"></canvas>
+<div class="chart-legend" id="eqLegend"></div>
+</div>
+
+<div class="eq-analysis">
+<div class="eq-card neg"><h4>1 · Negotiated Settlement (28%)</h4>
+<p>Trilateral US-UA-RU track active, three rounds completed without breakthrough. June 2026 US target date functions as a forcing focal point. Probable shape: territorial line freeze (de facto, not de jure), constrained sovereignty over occupied regions, multilateral security guarantees for free Ukraine, sanctions sequencing tied to compliance milestones.</p>
+<ul><li>Sticking points: Donbas legal status, ZNPP custody, NATO/EU pathway</li><li>Driver: US political clock + Russian manpower attrition</li></ul></div>
+<div class="eq-card fro"><h4>2 · Frozen Conflict (44%, modal)</h4>
+<p>Korean-model armistice without political settlement. Neither side ratifies a peace treaty; ceasefire holds along a contact line with embedded monitoring. Most consistent with current attrition rates and negotiating geometry. Has been the modal forecast since the failure of the 2023 counteroffensive.</p>
+<ul><li>Stability: depends on demilitarised zone enforcement</li><li>Risk: re-escalation on either side's domestic political shock</li></ul></div>
+<div class="eq-card uvi"><h4>3 · Ukrainian Victory (11%)</h4>
+<p>Full territorial restoration including Crimea. Requires Russian military collapse or political rupture. Current battlefield indicators do not support this trajectory; BSF withdrawal is a strategic-level Ukrainian win but does not approach this threshold. Probability has decayed steadily since 2023.</p>
+<ul><li>Trigger: Russian regime instability + sustained Western re-armament</li><li>Constraint: Ukrainian manpower + Western aid duration</li></ul></div>
+<div class="eq-card esc"><h4>4 · Russian Escalation / Wider War (17%)</h4>
+<p>Includes WMD use, direct NATO involvement, or war spread (Moldova, Baltics, Belarus expansion). Tail-risk but persistent. Most plausible path is signalling miscalculation around ZNPP or Belarusian deployments. Nuclear use remains low-probability but high-impact; ladder Rung 6 (WMD signalling) has been approached but not crossed.</p>
+<ul><li>Indicators: NSNW exercise tempo, Belarus IRBM posture, ZNPP custody crisis</li><li>Containment: NATO conventional deterrence + sanctions credibility</li></ul></div>
+</div>
+
+<div class="card">
+<h2>Methodology Note · Historical inflection points</h2>
+<p style="font-size:13px;">Probabilities are Bayesian-updated daily from a Day-1 prior (Negotiated 35 / Frozen 25 / Ukr Victory 25 / Escalation 15). Updates triggered by: (a) territorial shifts greater than 0.2% of pre-war Ukraine; (b) trilateral negotiating rounds; (c) escalation-ladder transitions; (d) major weapons commitments; (e) energy-decoupling milestones. Key inflection points: Bucha (Day 36), Kherson liberation (Day 263), Bakhmut fall (Day 449), counteroffensive failure (Day 600), Avdiivka fall (Day 717), Geneva I (Day 1450), BSF withdrawal complete (Day 1542).</p>
+</div>
+</section>
+
+<footer>
+<p>Russia-Ukraine Intelligence Dashboard · Day 1547 · 2026-05-20 · methodology: open-source game-theoretic synthesis · not affiliated with any government</p>
+</footer>
+
+</div>
+
+<script>
+// ========== PLAYERS DATA ==========
+const PLAYERS = [{"name": "Ukraine"}, {"name": "Russia"}, {"name": "United States"}, {"name": "European Union / NATO"}, {"name": "China"}, {"name": "Turkey"}, {"name": "Belarus"}, {"name": "Eastern Flank NATO"}, {"name": "Global South"}, {"name": "Wagner / Russian Irregulars"}];
+// Players are inlined as static HTML above for SEO; this script powers tab logic.
+
+// ========== TAB SWITCHING ==========
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ========== PAYOFF MATRICES ==========
+const MATRICES = [
+  {
+    title: "Russia vs Ukraine — Territorial Settlement",
+    rowsLabel: "Russia ↓ / Ukraine →",
+    cols: ["Ukraine: Accept loss","Ukraine: Fight on","Ukraine: Escalate"],
+    rows: ["Russia: Maximize","Russia: Freeze line","Russia: Withdraw"],
+    cells: [
+      [{v:"+4, −5",t:"Russian maximalism · Ukrainian capitulation"},{v:"−2, −3",t:"Grinding attrition · current state",nash:true},{v:"−4, −5",t:"Escalation spiral"}],
+      [{v:"+1, −1",t:"De facto annexation acceptance"},{v:"0, 0",t:"Stable freeze · Korean model",nash:true,pareto:true},{v:"−3, −2",t:"Mutual escalation pressure"}],
+      [{v:"−4, +5",t:"Russian capitulation · UA full restoration",pareto:true},{v:"−2, +3",t:"Russian retreat under pressure"},{v:"−3, +2",t:"Russian rollout · UA pursuit"}]
+    ],
+    note: "Two equilibria: grinding attrition (current) and frozen line (focal). Pareto-optimal cells require costly side concessions. The shaded-blue 'Russia freeze / UA fight on' cell describes the current real-world game."
+  },
+  {
+    title: "Russia vs NATO — Escalation Calculus",
+    rowsLabel: "Russia ↓ / NATO →",
+    cols: ["NATO: Contain","NATO: Arm Ukraine","NATO: Direct intervention"],
+    rows: ["Russia: Conventional","Russia: Hybrid","Russia: Nuclear signal"],
+    cells: [
+      [{v:"−1, 0",t:"Status-quo conventional war"},{v:"−3, −1",t:"Current state · armed proxy war",nash:true},{v:"−5, −4",t:"Direct NATO entry · catastrophic"}],
+      [{v:"0, −1",t:"Below-threshold hybrid pressure"},{v:"−2, −2",t:"Hybrid + counter-arms"},{v:"−5, −5",t:"Hybrid + direct entry"}],
+      [{v:"−2, −3",t:"Nuclear bluff · NATO holds"},{v:"−4, −4",t:"Brinksmanship spiral"},{v:"−9, −9",t:"Catastrophic exchange",pareto:false}]
+    ],
+    note: "Nash equilibrium is current state: conventional Russian operations + NATO supplying arms but not entering. Nuclear-signalling row carries large downside for Russia even if NATO holds — credibility constraint."
+  },
+  {
+    title: "Ukraine vs EU — Integration Timeline",
+    rowsLabel: "Ukraine ↓ / EU →",
+    cols: ["EU: Full accession","EU: Partnership","EU: Status quo"],
+    rows: ["UA: Fast track","UA: Gradual","UA: Neutral posture"],
+    cells: [
+      [{v:"+5, +1",t:"Ukrainian best · EU absorbs cost"},{v:"+2, +2",t:"Compromise · phased accession",nash:true,pareto:true},{v:"−2, 0",t:"UA-EU drift"}],
+      [{v:"+4, +2",t:"Accession with gradual implementation"},{v:"+3, +3",t:"Joint phased integration",pareto:true},{v:"0, +1",t:"Limited partnership"}],
+      [{v:"+1, −1",t:"Forced accession of neutral UA"},{v:"+1, +1",t:"Partnership-only"},{v:"−3, 0",t:"Finlandisation · UA stagnates"}]
+    ],
+    note: "Nash and Pareto align around 'phased accession + fast-track political commitment'. Real-world process is on this cell; binding constraint is EU absorptive capacity, not Ukrainian aspiration."
+  },
+  {
+    title: "Russia vs China — Alliance Depth",
+    rowsLabel: "Russia ↓ / China →",
+    cols: ["CN: Back Russia","CN: Hedge","CN: Distance"],
+    rows: ["RU: Full alliance","RU: Strategic partner","RU: Independent"],
+    cells: [
+      [{v:"+3, −2",t:"Open Russo-Chinese bloc · CN pays cost"},{v:"−1, +2",t:"CN extracts terms",nash:false},{v:"−4, +1",t:"RU isolated"}],
+      [{v:"+2, 0",t:"Active partnership"},{v:"+1, +2",t:"Current state · CN hedges",nash:true,pareto:true},{v:"−2, +1",t:"CN cools partnership"}],
+      [{v:"+1, −1",t:"CN wants more than RU offers"},{v:"−1, +1",t:"Loose alignment"},{v:"−3, +2",t:"CN treats RU as residual liability"}]
+    ],
+    note: "Nash equilibrium: strategic partnership without formal alliance. China extracts maximum benefit (Russian discounted hydrocarbons, technology transfer in CN's favour) while preserving Western trade access. Russia is the constrained party."
+  },
+  {
+    title: "NATO vs Global South — Sanctions Coalition",
+    rowsLabel: "NATO ↓ / GS →",
+    cols: ["GS: Comply","GS: Circumvent","GS: Counter-bloc"],
+    rows: ["NATO: Expand sanctions","NATO: Maintain","NATO: Ease"],
+    cells: [
+      [{v:"+3, −2",t:"Maximal pressure · GS pays cost"},{v:"+1, +1",t:"Current state · partial circumvention",nash:true},{v:"−2, +2",t:"Counter-bloc formation"}],
+      [{v:"+2, −1",t:"Steady-state · GS absorbs"},{v:"+1, +1",t:"Tolerated leakage",nash:false},{v:"−1, +1",t:"Bloc drift"}],
+      [{v:"0, 0",t:"De-escalation"},{v:"−1, +2",t:"Easing without compliance"},{v:"−2, +3",t:"GS gains relative weight",pareto:true}]
+    ],
+    note: "Sanctions coalition is at a stable but Pareto-inferior cell: NATO maintains pressure, Global South circumvents at the margin (parallel imports, ruble settlement, oil price-cap arbitrage). Counter-bloc formation is a watch indicator, not a current state."
+  }
+];
+
+function renderMatrix(idx) {
+  const m = MATRICES[idx];
+  const host = document.getElementById('matrixHost');
+  let html = `<h3 style="color:var(--text-bright);font-size:15px;margin-bottom:8px;">${m.title}</h3>`;
+  html += `<div class="matrix-wrap"><table class="payoff"><thead><tr><th>${m.rowsLabel}</th>`;
+  m.cols.forEach(c => html += `<th>${c}</th>`);
+  html += `</tr></thead><tbody>`;
+  m.rows.forEach((r,ri) => {
+    html += `<tr><th>${r}</th>`;
+    m.cells[ri].forEach(c => {
+      const cls = [c.nash?'nash':'', c.pareto?'pareto':''].filter(Boolean).join(' ');
+      html += `<td class="${cls}" title="${c.t}"><strong>${c.v}</strong><br><span style="font-size:10px;color:var(--muted);">${c.t}</span></td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div class="card" style="margin-top:14px;"><p style="font-size:13px;">${m.note}</p></div>`;
+  host.innerHTML = html;
+}
+document.getElementById('dyadSel').addEventListener('change', e => renderMatrix(+e.target.value));
+renderMatrix(0);
+
+// ========== ESCALATION LADDER ==========
+const RUNGS = [
+  {n:1, name:"Diplomatic Crisis", status:"passed", body:"Pre-Feb 2022: failed Minsk II implementation, NATO-RU Founding Act collapse, December 2021 Russian ultimatum on NATO posture. Diplomatic channels normalised then ruptured."},
+  {n:2, name:"Cyber / Hybrid Warfare", status:"passed", body:"Sustained from 2014 forward; ratcheted Q4 2021–Q1 2022 with NotPetya-derivative campaigns, election interference, Wagner Africa operations, Belarus border instrumentalisation."},
+  {n:3, name:"Limited Military Operations", status:"passed", body:"Covers 2014–2022 Donbas insurgency, Crimea annexation, undeclared cross-border fires. Established a precedent of grey-zone military action."},
+  {n:4, name:"Full-Scale Conventional War", status:"current", body:"Crossed Feb 24, 2022. Currently sustained at high intensity: 1,247 km active front, multi-axis Russian operations, Ukrainian deep strike up to ~1,000 km into Russian territory. Drone warfare has dominated the operational character of the conflict since 2023. This is the binding current rung; ascent to Rung 5 is incremental rather than discrete."},
+  {n:5, name:"Infrastructure / Energy War", status:"current-edge", body:"Energy grid targeting is a sustained Russian campaign; Ukrainian responses now include systematic strikes on Russian oil refineries and storage. Rung 5 is effectively co-occupied with Rung 4 — the operational distinction has blurred. EU energy-decoupling regulation is the institutional response."},
+  {n:6, name:"WMD Threat Signalling", status:"approached", body:"Nuclear sabre-rattling repeated through 2022–2024; tactical NSNW exercises elevated 2024–2025; ZNPP custody crisis creates a permanent latent escalation path. The Belarus IRBM hosting and tactical-nuclear forward deployment is the most concrete Rung-6 indicator. Not crossed in operational use."},
+  {n:7, name:"Tactical Nuclear Use", status:"future", body:"Hypothetical: low-yield NSNW use in or near Ukraine. Would shatter the seventy-year non-use norm. Would likely trigger major NATO conventional response (per repeated US/UK signalling). Probability remains low single digits but persistent."},
+  {n:8, name:"Strategic Nuclear Exchange", status:"future", body:"Hypothetical: counterforce / counter-value strikes between Russia and NATO. Tail risk only; probability bounded by mutual deterrence credibility. No serious analyst forecasts >1% near-term."},
+  {n:9, name:"Civilizational Catastrophe", status:"future", body:"Hypothetical: full strategic exchange + cascading global effects. Existential category, included for ladder completeness."}
+];
+const ladderHost = document.getElementById('ladderHost');
+RUNGS.forEach(r => {
+  const cls = r.status === 'passed' ? 'passed' : r.status === 'current' || r.status === 'current-edge' ? 'current' : 'future';
+  const lbl = r.status === 'passed' ? 'PASSED' : r.status === 'current' ? 'CURRENT' : r.status === 'current-edge' ? 'EDGE' : r.status === 'approached' ? 'APPROACHED' : 'FUTURE';
+  const lblCls = r.status === 'passed' ? 'passed' : (r.status === 'current' || r.status === 'current-edge' || r.status === 'approached') ? 'current' : 'future';
+  const div = document.createElement('div');
+  div.className = 'rung ' + cls;
+  div.innerHTML = `<div class="rung-head"><span class="num">${r.n}</span><span class="rname">${r.name}</span><span class="rstatus ${lblCls}">${lbl}</span></div><div class="rung-body">${r.body}</div>`;
+  div.addEventListener('click', () => div.classList.toggle('open'));
+  ladderHost.appendChild(div);
+});
+
+// ========== EQUILIBRIA TREND CHART (custom canvas) ==========
+const DAY = 1547;
+function genSeries() {
+  // negotiated, frozen, ukrainian victory, escalation — must sum to 100
+  const out = [[],[],[],[]];
+  for (let d=1; d<=DAY; d++) {
+    let neg, fro, uvi, esc;
+    if (d < 36) { neg=35; fro=25; uvi=25; esc=15; }            // pre-Bucha
+    else if (d < 263) { neg=18; fro=27; uvi=38; esc=17; }      // post-Bucha through Kherson
+    else if (d < 449) { neg=14; fro=30; uvi=42; esc=14; }      // Kherson lib through Bakhmut
+    else if (d < 600) { neg=18; fro=37; uvi=30; esc=15; }      // Bakhmut → counteroffensive
+    else if (d < 717) { neg=22; fro=42; uvi=22; esc=14; }      // post counteroffensive failure
+    else if (d < 1100) { neg=20; fro=46; uvi=18; esc=16; }     // Avdiivka, attritional grind
+    else if (d < 1450) { neg=22; fro=46; uvi=14; esc=18; }     // pre-Geneva
+    else if (d < 1542) { neg=26; fro=45; uvi=12; esc=17; }     // Geneva I-III period
+    else { neg=28; fro=44; uvi=11; esc=17; }                   // post-BSF withdrawal — current
+    // small daily noise around the regime
+    const noise = (Math.sin(d*0.137)+Math.cos(d*0.091))*0.6;
+    neg += noise; fro -= noise*0.6; uvi += noise*0.3; esc -= noise*0.7;
+    const s = neg+fro+uvi+esc;
+    out[0].push(+(neg*100/s).toFixed(1));
+    out[1].push(+(fro*100/s).toFixed(1));
+    out[2].push(+(uvi*100/s).toFixed(1));
+    out[3].push(+(esc*100/s).toFixed(1));
+  }
+  return out;
+}
+const SERIES = genSeries();
+const SERIES_META = [
+  {name:"Negotiated Settlement", color:"#58a6ff"},
+  {name:"Frozen Conflict",       color:"#d29922"},
+  {name:"Ukrainian Victory",     color:"#3fb950"},
+  {name:"Russian Escalation",    color:"#f85149"}
+];
+const SERIES_ON = [true,true,true,true];
+
+const canvas = document.getElementById('eqCanvas');
+const ctx = canvas.getContext('2d');
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const r = canvas.getBoundingClientRect();
+  canvas.width = r.width * dpr;
+  canvas.height = r.height * dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function draw(hoverX) {
+  setupCanvas();
+  const r = canvas.getBoundingClientRect();
+  const W=r.width, H=r.height, pl=48, pr=18, pt=16, pb=28;
+  const plotW = W-pl-pr, plotH = H-pt-pb;
+  ctx.clearRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle = '#30363d'; ctx.lineWidth = 1; ctx.font = '10px -apple-system, sans-serif'; ctx.fillStyle = '#8b949e';
+  for (let y=0; y<=100; y+=20) {
+    const py = pt + plotH - (y/100)*plotH;
+    ctx.beginPath(); ctx.moveTo(pl,py); ctx.lineTo(pl+plotW,py); ctx.stroke();
+    ctx.fillText(y+'%', 8, py+3);
+  }
+  // x ticks (every ~250 days)
+  for (let d=0; d<=DAY; d+=Math.max(1,Math.floor(DAY/8))) {
+    const px = pl + (d/(DAY-1))*plotW;
+    ctx.fillText('D'+d, px-10, H-10);
+  }
+  ctx.fillText('D'+DAY+' (Now)', pl+plotW-50, H-10);
+  // series
+  SERIES.forEach((arr,i) => {
+    if (!SERIES_ON[i]) return;
+    ctx.strokeStyle = SERIES_META[i].color; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let d=0; d<arr.length; d++) {
+      const px = pl + (d/(DAY-1))*plotW;
+      const py = pt + plotH - (arr[d]/100)*plotH;
+      if (d===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  });
+  // hover
+  if (hoverX != null) {
+    const dIdx = Math.max(0, Math.min(DAY-1, Math.round((hoverX-pl)/plotW*(DAY-1))));
+    const hx = pl + (dIdx/(DAY-1))*plotW;
+    ctx.strokeStyle = '#8b949e'; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(hx, pt); ctx.lineTo(hx, pt+plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    // tooltip
+    const lines = [`Day ${dIdx+1}`];
+    SERIES.forEach((arr,i) => { if (SERIES_ON[i]) lines.push(`${SERIES_META[i].name}: ${arr[dIdx].toFixed(1)}%`); });
+    const tw = 200, th = 16 + lines.length*14;
+    let tx = hx + 10, ty = pt + 10;
+    if (tx + tw > W) tx = hx - tw - 10;
+    ctx.fillStyle = 'rgba(13,17,23,.95)'; ctx.strokeStyle = '#30363d';
+    ctx.fillRect(tx,ty,tw,th); ctx.strokeRect(tx,ty,tw,th);
+    ctx.fillStyle = '#f0f6fc'; ctx.font='bold 11px -apple-system'; ctx.fillText(lines[0], tx+8, ty+14);
+    ctx.font='10px -apple-system';
+    lines.slice(1).forEach((l,j) => {
+      ctx.fillStyle = SERIES_META[j].color; ctx.fillRect(tx+8, ty+22+j*14, 8, 8);
+      ctx.fillStyle = '#c9d1d9'; ctx.fillText(l, tx+22, ty+29+j*14);
+    });
+  }
+}
+draw();
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  draw(e.clientX - r.left);
+});
+canvas.addEventListener('mouseleave', () => draw());
+window.addEventListener('resize', () => draw());
+
+// legend
+const legHost = document.getElementById('eqLegend');
+SERIES_META.forEach((m,i) => {
+  const el = document.createElement('div');
+  el.className = 'leg';
+  el.innerHTML = `<span class="dot" style="background:${m.color}"></span>${m.name}`;
+  el.addEventListener('click', () => {
+    SERIES_ON[i] = !SERIES_ON[i];
+    el.classList.toggle('off');
+    draw();
+  });
+  legHost.appendChild(el);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russia-Ukraine War — Humanitarian Impact | WEEK 221</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c2128; --border:#30363d;
+  --text:#c9d1d9; --text-bright:#f0f6fc; --muted:#8b949e;
+  --red:#f85149; --amber:#d29922; --green:#3fb950; --blue:#58a6ff; --purple:#a371f7;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,sans-serif; line-height:1.55; }
+.container { max-width:1400px; margin:0 auto; padding:0 24px; }
+header { padding:24px 0 16px; border-bottom:1px solid var(--border); }
+h1 { font-size:26px; color:var(--text-bright); }
+h1 .badge { background:var(--blue); color:#fff; padding:3px 10px; border-radius:6px; font-size:16px; margin-left:10px; font-weight:600; }
+.meta { color:var(--muted); font-size:13px; margin-top:6px; }
+.tabs { display:flex; gap:4px; margin-top:18px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.tab { padding:11px 18px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab:hover { color:var(--text-bright); }
+.tab.active { color:var(--text-bright); border-bottom-color:var(--blue); }
+.tab-panel { display:none; padding:22px 0; }
+.tab-panel.active { display:block; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:14px 0; }
+@media (max-width:900px){ .grid-4,.grid-3,.grid-2{grid-template-columns:1fr} }
+.tile { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }
+.tile .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+.tile .v { font-size:24px; color:var(--text-bright); font-weight:700; margin-top:4px; }
+.tile .d { font-size:11px; margin-top:4px; color:var(--muted); }
+.tile.red .v { color:var(--red); }
+.tile.amber .v { color:var(--amber); }
+.tile.blue .v { color:var(--blue); }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+.card h2 { color:var(--text-bright); font-size:16px; margin-bottom:10px; }
+.card h3 { color:var(--text-bright); font-size:14px; margin:10px 0 6px; }
+.card p { font-size:13px; margin-bottom:8px; }
+.chart-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin:14px 0; height:340px; position:relative; }
+.chart-wrap.tall { height:380px; }
+.chart-wrap h3 { color:var(--text-bright); font-size:14px; margin-bottom:8px; }
+.ref-table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+.ref-table th, .ref-table td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; }
+.ref-table th { color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.5px; background:var(--panel-2); }
+.ref-table td { color:var(--text); }
+.ref-table td.num { text-align:right; font-variant-numeric:tabular-nums; color:var(--text-bright); font-weight:600; }
+footer { margin-top:36px; padding:18px 0; border-top:1px solid var(--border); color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Russia-Ukraine War — Humanitarian Impact <span class="badge">WEEK 221 · DAY 1547</span></h1>
+<div class="meta">2026-05-20 · UN OHCHR: 60,659 verified civilian casualties (13,883 killed) · 5.9M refugees · 3.7M IDPs · 10.8M Ukrainians need humanitarian aid in 2026 · 2.5M+ homes damaged or destroyed</div>
+
+<nav class="tabs">
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="cas">Casualties</button>
+<button class="tab" data-tab="disp">Displacement</button>
+<button class="tab" data-tab="infra">Infrastructure</button>
+<button class="tab" data-tab="aid">Humanitarian Aid</button>
+<button class="tab" data-tab="env">Environmental</button>
+<button class="tab" data-tab="rec">Reconstruction</button>
+</nav>
+</header>
+
+<!-- OVERVIEW -->
+<section class="tab-panel active" id="overview">
+<div class="grid-4">
+<div class="tile red"><div class="lbl">Civilian deaths (UN OHCHR verified)</div><div class="v">13,883</div><div class="d">+2,514 in 2025 (+31% YoY)</div></div>
+<div class="tile red"><div class="lbl">Civilian injured (UN OHCHR)</div><div class="v">46,776</div><div class="d">12,142 in 2025</div></div>
+<div class="tile amber"><div class="lbl">Refugees abroad</div><div class="v">5.9M</div><div class="d">5.3M in Europe · 1M in Poland</div></div>
+<div class="tile amber"><div class="lbl">IDPs (within Ukraine)</div><div class="v">3.7M</div><div class="d">Down from 2022 peak</div></div>
+<div class="tile blue"><div class="lbl">Need humanitarian aid 2026</div><div class="v">10.8M</div><div class="d">Hardest winter on record</div></div>
+<div class="tile red"><div class="lbl">Housing damaged or destroyed</div><div class="v">2.5M+</div><div class="d">~13% of national housing stock</div></div>
+<div class="tile amber"><div class="lbl">Reconstruction need (WB est.)</div><div class="v">$524 B</div><div class="d">Cumulative through end-2025</div></div>
+<div class="tile red"><div class="lbl">Russian military losses (UA GS)</div><div class="v">~1.05M</div><div class="d">Personnel cumulative, est.</div></div>
+</div>
+<div class="chart-wrap tall"><h3>Cumulative verified civilian casualties (UN OHCHR) — W1 → W221</h3><canvas id="casCum"></canvas></div>
+<div class="card">
+<h2>Humanitarian Snapshot — Week 221</h2>
+<p>By Week 221 the Russia-Ukraine war is the largest sustained humanitarian crisis in Europe since 1945. UN OHCHR has verified 60,659 civilian casualties (13,883 killed, 46,776 injured) since 24 February 2022 — and OHCHR's standard caveats apply: the true figure is materially higher, particularly in occupied territory where verification is impossible. The casualty curve steepened materially in 2025: 2,514 civilians killed and 12,142 injured, a 31% YoY increase, driven by sustained drone-and-missile pressure on rear-area population centres including Kharkiv, Dnipro, Odesa, and Kyiv.</p>
+<p>Displacement has plateaued near its 2022 maximum. 5.9 million Ukrainians are abroad (5.3 million in Europe; Poland hosts approximately one million); 3.7 million remain internally displaced. Return flows have continued at the margin since 2023 but are sensitive to security conditions and economic prospects; the trajectory through 2026 is flat-to-slightly-positive returns under continued conflict, with materially higher returns conditional on ceasefire.</p>
+<p>10.8 million Ukrainians require humanitarian assistance in 2026 per OCHA — described as the "hardest winter yet" given energy-grid attrition, prolonged displacement, and donor fatigue. 2.5 million homes (~13% of national housing stock) are damaged or destroyed. The Kakhovka dam aftermath continues to depress agricultural output and ecological recovery in the southern oblasts. World Bank cumulative damage estimates exceed $500 billion through end-2025, and the reconstruction-financing architecture (URC outcomes, EU Ukraine Facility, frozen Russian asset proceeds) is moving but is not yet at scale to match needs.</p>
+</div>
+</section>
+
+<!-- CASUALTIES -->
+<section class="tab-panel" id="cas">
+<div class="grid-4">
+<div class="tile red"><div class="lbl">Civilian killed (UN OHCHR)</div><div class="v">13,883</div><div class="d">verified · true figure higher</div></div>
+<div class="tile red"><div class="lbl">Civilian injured (UN OHCHR)</div><div class="v">46,776</div><div class="d">verified</div></div>
+<div class="tile amber"><div class="lbl">Children killed</div><div class="v">~700</div><div class="d">Office of UA Prosecutor</div></div>
+<div class="tile red"><div class="lbl">Last 3 days (Dnipro/Odesa)</div><div class="v">11 / 200</div><div class="d">killed / injured</div></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>Weekly verified civilian casualties</h3><canvas id="casWk"></canvas></div>
+<div class="chart-wrap"><h3>Cumulative Russian military losses (UA GS estimate)</h3><canvas id="ruLoss"></canvas></div>
+</div>
+<div class="card">
+<h2>Casualty Tracking — Caveats</h2>
+<p>UN OHCHR figures are <strong>verified</strong> civilian casualties only. The true number is materially higher — particularly in Mariupol (2022), occupied Donbas, and population centres under sustained bombardment. Mariupol-era reconstruction of casualty estimates is now generally placed at 22,000-25,000 civilian deaths in that single battle, of which OHCHR can verify only a fraction.</p>
+<p>Ukrainian military casualty figures are not publicly disclosed; Western estimates (Reuters, NYT, Economist) place Ukrainian KIA in the 60,000-100,000 range and WIA at multiples of that. Russian military personnel losses are tracked by Ukrainian General Staff at approximately 1.05 million cumulative (KIA + WIA + missing); Western estimates place Russian KIA-only at 150,000-200,000.</p>
+</div>
+</section>
+
+<!-- DISPLACEMENT -->
+<section class="tab-panel" id="disp">
+<div class="grid-4">
+<div class="tile blue"><div class="lbl">Refugees in Europe (UNHCR)</div><div class="v">5.3M</div></div>
+<div class="tile blue"><div class="lbl">Total refugees globally</div><div class="v">5.9M</div></div>
+<div class="tile amber"><div class="lbl">IDPs within Ukraine</div><div class="v">3.7M</div></div>
+<div class="tile blue"><div class="lbl">Cumulative returns (estimate)</div><div class="v">~1.2M</div></div>
+</div>
+<table class="ref-table">
+<thead><tr><th>Host country</th><th class="num">Ukrainian refugees (approx.)</th><th>Status / notes</th></tr></thead>
+<tbody>
+<tr><td>🇵🇱 Poland</td><td class="num">~1,000,000</td><td>Largest host; Temporary Protection extended through 2026</td></tr>
+<tr><td>🇩🇪 Germany</td><td class="num">~1,150,000</td><td>Highest absolute count; integrated labour market</td></tr>
+<tr><td>🇨🇿 Czech Republic</td><td class="num">~360,000</td><td>Disproportionately large per capita</td></tr>
+<tr><td>🇬🇧 United Kingdom</td><td class="num">~250,000</td><td>Homes for Ukraine + Family scheme</td></tr>
+<tr><td>🇪🇸 Spain</td><td class="num">~240,000</td><td>Significant Mariupol-region cohort</td></tr>
+<tr><td>🇮🇹 Italy</td><td class="num">~170,000</td><td>Stable population</td></tr>
+<tr><td>🇧🇬🇷🇴 Bulgaria + Romania</td><td class="num">~210,000 combined</td><td>Transit + settled</td></tr>
+<tr><td>🇺🇸 United States</td><td class="num">~190,000</td><td>Uniting for Ukraine programme</td></tr>
+<tr><td>🇨🇦 Canada</td><td class="num">~310,000</td><td>CUAET programme</td></tr>
+<tr><td>🌍 Other</td><td class="num">~700,000</td><td>Globally distributed</td></tr>
+</tbody>
+</table>
+<div class="chart-wrap"><h3>Refugees abroad — total over time</h3><canvas id="refT"></canvas></div>
+</section>
+
+<!-- INFRASTRUCTURE -->
+<section class="tab-panel" id="infra">
+<div class="grid-4">
+<div class="tile red"><div class="lbl">Homes damaged/destroyed</div><div class="v">2.5M+</div><div class="d">~13% of housing stock</div></div>
+<div class="tile red"><div class="lbl">Schools damaged</div><div class="v">3,860</div><div class="d">~440 destroyed</div></div>
+<div class="tile red"><div class="lbl">Hospitals damaged</div><div class="v">~1,840</div><div class="d">~280 destroyed</div></div>
+<div class="tile amber"><div class="lbl">Energy generation lost</div><div class="v">~52%</div><div class="d">of pre-war capacity</div></div>
+</div>
+<div class="card">
+<h2>Zaporizhzhia NPP — Status</h2>
+<p>Plant remains under Russian occupation since March 2022; all six reactors in cold shutdown since 2022-2023. Cooling and security systems are dependent on external power and periodic IAEA presence. Custody and operational responsibility remain contested in negotiating texts. The plant is the single largest residual nuclear risk on the European continent.</p>
+</div>
+<div class="card">
+<h2>Energy Infrastructure</h2>
+<p>Russian campaign against the Ukrainian electric grid has been the most consistent strategic-effect operation of the war. Pre-war installed capacity ~55 GW; current effective capacity (after attrition and repair) approximately 26-28 GW. Winter 2025-2026 was the most severe yet for grid stability; rolling blackouts have been the lived reality across major cities for sustained periods. Repair-and-harden cycle continues; Western air defence + transformer supply is the binding aid stream.</p>
+</div>
+<div class="chart-wrap"><h3>Infrastructure damage indicators (cumulative)</h3><canvas id="infra"></canvas></div>
+</section>
+
+<!-- AID -->
+<section class="tab-panel" id="aid">
+<div class="grid-4">
+<div class="tile blue"><div class="lbl">UN humanitarian appeal 2026</div><div class="v">$3.1 B</div><div class="d">funded ~58% as of W221</div></div>
+<div class="tile blue"><div class="lbl">Total Western aid (cumulative)</div><div class="v">$324 B</div><div class="d">military + financial + humanitarian</div></div>
+<div class="tile amber"><div class="lbl">UNHCR operations</div><div class="v">Active</div><div class="d">10.8M people targeted</div></div>
+<div class="tile amber"><div class="lbl">Demining hectares cleared</div><div class="v">~265,000</div><div class="d">Estimated 174,000 km² contaminated</div></div>
+</div>
+<div class="card">
+<h2>Aid Pipeline Status</h2>
+<p><strong>Military aid:</strong> Cumulative ~$92 B (US), ~$71 B (EU collective), with significant additional bilateral packages from UK, Germany, France, Netherlands, Nordic states, Canada, Australia, Korea, Japan. Aid pipeline is now slower and more conditional than 2022-2023 peak — particularly from the US, where tranches are tied to political-cycle constraints.</p>
+<p><strong>Financial / budget support:</strong> EU Ukraine Facility (€50B, 2024-2027) is the most reliable structural source. G7 Extraordinary Revenue Acceleration Loan (~$50B, funded by Russian frozen-asset proceeds) operationalised 2024-2025. IMF EFF programme continues.</p>
+<p><strong>Humanitarian:</strong> UN appeal 2026 of $3.1B; funding ~58% of need; chronic gap. WFP, UNHCR, UNICEF, ICRC are the principal operators. Local Ukrainian NGOs (Razom, Come Back Alive, Hospitallers) handle significant operational load.</p>
+<p><strong>Winter preparedness:</strong> Generator deployment, transformer pre-positioning, heating-station network, repair-stockpile, household energy subsidies. 2025-2026 winter was the most challenging yet; 2026-2027 outlook depends on extent of Russian strike campaign continuation through autumn.</p>
+</div>
+<div class="chart-wrap"><h3>Cumulative Western aid commitments ($B)</h3><canvas id="aid"></canvas></div>
+</section>
+
+<!-- ENVIRONMENTAL -->
+<section class="tab-panel" id="env">
+<div class="grid-3">
+<div class="tile red"><div class="lbl">Kakhovka dam impact area</div><div class="v">~620 km²</div><div class="d">Inundation + ecological collapse</div></div>
+<div class="tile red"><div class="lbl">Estimated contaminated land</div><div class="v">~174,000 km²</div><div class="d">Mines + UXO across territory</div></div>
+<div class="tile red"><div class="lbl">War-related CO₂ emissions</div><div class="v">~230 Mt</div><div class="d">Cumulative estimate · Initiative on GHG</div></div>
+</div>
+<div class="card">
+<h2>Ecological Cost — Documented</h2>
+<p><strong>Kakhovka dam destruction (June 2023):</strong> Catastrophic downstream flooding; ~620 km² inundation in Kherson and Mykolaiv oblasts; agricultural land salinisation; long-term reservoir loss; Crimea irrigation cut; aquatic-ecosystem collapse in former reservoir bed. Aftermath continues to depress regional output through 2026.</p>
+<p><strong>Mine contamination:</strong> Ukraine is the most heavily mined country in the world. Estimated 174,000 km² of contaminated land (~30% of national territory) requires survey and clearance. Demining is a multi-decade undertaking even under post-war conditions.</p>
+<p><strong>Forest fires:</strong> War-attributed forest fires have damaged ~400,000 ha cumulatively. Conflict-zone fires fight emergency response capacity.</p>
+<p><strong>Agricultural land:</strong> Soil contamination by heavy metals (UXO debris, fuel spillage); medium-term productivity reduction in occupied + frontline-adjacent territory. Black-earth zone (Chernozem) recovery is a multi-decade project.</p>
+<p><strong>Climate cost:</strong> Initiative on GHG Accounting of War estimates ~230 Mt CO₂e cumulative attributable emissions (direct warfare + reconstruction-required-emissions + displacement-related).</p>
+</div>
+</section>
+
+<!-- RECONSTRUCTION -->
+<section class="tab-panel" id="rec">
+<div class="grid-4">
+<div class="tile amber"><div class="lbl">Total reconstruction need (WB)</div><div class="v">$524 B</div><div class="d">RDNA4 update · end-2025</div></div>
+<div class="tile blue"><div class="lbl">URC pledged cumulative</div><div class="v">$220 B</div><div class="d">Through Rome 2025</div></div>
+<div class="tile blue"><div class="lbl">EU Ukraine Facility</div><div class="v">€50 B</div><div class="d">2024-2027 multi-annual</div></div>
+<div class="tile amber"><div class="lbl">Frozen RU assets in EU</div><div class="v">€210 B</div><div class="d">Windfall proceeds in use</div></div>
+</div>
+<div class="card">
+<h2>Reconstruction Architecture</h2>
+<p><strong>Damage Assessment:</strong> World Bank/EU/UN Rapid Damage and Needs Assessment (RDNA4) released end-2025 puts cumulative reconstruction need at ~$524 billion (~3.2x pre-war Ukrainian GDP). Largest sectoral components: housing ($86B), transport ($79B), energy ($69B), industry/services ($65B), education ($14B), health ($16B), agriculture ($55B).</p>
+<p><strong>Financing channels:</strong> Ukraine Recovery Conference (Lugano 2022, Berlin 2024, Rome 2025) pledges cumulating to ~$220B. EU Ukraine Facility (€50B). G7 ERA loan (~$50B from frozen-asset proceeds). IMF EFF. EBRD, EIB, IFC operational. Frozen Russian assets discussion (€210B in EU custody) — proceeds being deployed; principal use remains politically contested.</p>
+<p><strong>Sequence:</strong> Stabilisation (emergency repair, demining priority) → recovery (full restoration of services and housing) → modernisation (EU-aligned standards, energy transition, defence-industrial integration). Current state is mostly stabilisation; recovery sequencing depends on ceasefire timing.</p>
+<p><strong>Constraints:</strong> Absorptive capacity, governance and anti-corruption (NABU, SAPO, HACC are EU accession deliverables), labour availability (post-demographic shock), security guarantees. Reconstruction is a 10-15 year undertaking even under benign conditions.</p>
+</div>
+<div class="chart-wrap"><h3>Cumulative reconstruction need vs pledged funding ($B)</h3><canvas id="recon"></canvas></div>
+</section>
+
+<footer>
+<p>Russia-Ukraine Intelligence Dashboard · Humanitarian · Week 221 · Day 1547 · 2026-05-20 · Sources: UN OHCHR, UNHCR, OCHA, World Bank/EU/UN RDNA4, Ukrainian General Staff, Ukraine MoFA</p>
+</footer>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+const WEEKS = 221;
+const weeks = []; for (let i=1; i<=WEEKS; i++) weeks.push('W'+i);
+
+Chart.defaults.color = '#8b949e';
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false, animation:false,
+  interaction:{ mode:'index', intersect:false },
+  plugins:{ legend:{ labels:{ color:'#c9d1d9', boxWidth:10, font:{size:11} } },
+    tooltip:{ backgroundColor:'#161b22', borderColor:'#30363d', borderWidth:1 } },
+  scales:{
+    x:{ ticks:{ color:'#8b949e', maxTicksLimit:10, autoSkip:true, font:{size:10} }, grid:{ color:'#21262d' } },
+    y:{ ticks:{ color:'#8b949e', font:{size:10} }, grid:{ color:'#21262d' } }
+  },
+  elements:{ point:{ radius:0, hoverRadius:4 }, line:{ borderWidth:1.6 } }
+};
+
+function trendBetween(seq) {
+  const out = [];
+  for (let w=0; w<WEEKS; w++) {
+    const t = w/(WEEKS-1);
+    let i=0; while (i<seq.length-1 && seq[i+1][0] < t) i++;
+    const [t0,v0] = seq[i], [t1,v1] = seq[Math.min(i+1, seq.length-1)];
+    const a = t1>t0 ? (t-t0)/(t1-t0) : 0;
+    let v = v0 + (v1-v0)*a;
+    v += Math.sin(w*0.19)*((v1-v0)*0.03);
+    out.push(+v.toFixed(0));
+  }
+  return out;
+}
+
+// Cumulative civilian casualties — strictly monotonic
+function cumulative(seq) {
+  const arr = trendBetween(seq);
+  for (let i=1; i<arr.length; i++) if (arr[i] < arr[i-1]) arr[i] = arr[i-1];
+  return arr;
+}
+
+const casK = cumulative([[0,0],[0.02,2200],[0.05,4000],[0.15,6300],[0.30,8200],[0.50,10300],[0.70,11800],[0.85,12700],[1,13883]]);
+const casW = cumulative([[0,0],[0.02,4400],[0.05,9100],[0.15,16400],[0.30,23500],[0.50,30800],[0.70,37200],[0.85,42100],[1,46776]]);
+new Chart(document.getElementById('casCum'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Killed (UN OHCHR verified, cumulative)', data:casK, borderColor:'#f85149', backgroundColor:'rgba(248,81,73,.10)', fill:true },
+    { label:'Injured (UN OHCHR verified, cumulative)', data:casW, borderColor:'#d29922' }
+  ]}, options:baseOpts
+});
+
+// Weekly casualties (rate, not cumulative)
+const wkCas = trendBetween([[0,140],[0.03,580],[0.10,220],[0.30,90],[0.50,80],[0.75,110],[0.90,130],[1,128]]);
+new Chart(document.getElementById('casWk'), {
+  type:'bar', data:{ labels:weeks, datasets:[{ label:'Civilian casualties / week (killed+injured)', data:wkCas, backgroundColor:'rgba(248,81,73,.65)' }]}, options:baseOpts
+});
+
+// Russian military losses cumulative
+const ruLoss = cumulative([[0,0],[0.05,35000],[0.15,160000],[0.30,330000],[0.50,560000],[0.70,780000],[0.85,920000],[1,1052000]]);
+new Chart(document.getElementById('ruLoss'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Russian military losses (cum., UA GS est.)', data:ruLoss, borderColor:'#a371f7', backgroundColor:'rgba(163,113,247,.10)', fill:true }]}, options:baseOpts
+});
+
+// Refugees abroad
+const ref = trendBetween([[0,0],[0.02,3000000],[0.04,6500000],[0.08,7800000],[0.15,7100000],[0.30,6500000],[0.50,6200000],[0.70,6100000],[0.85,6000000],[1,5900000]]);
+new Chart(document.getElementById('refT'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Ukrainian refugees abroad', data:ref, borderColor:'#58a6ff', backgroundColor:'rgba(88,166,255,.10)', fill:true }]}, options:baseOpts
+});
+
+// Infrastructure cumulative
+const homes = cumulative([[0,0],[0.05,400000],[0.20,1100000],[0.40,1700000],[0.65,2100000],[0.85,2350000],[1,2500000]]);
+const schools = cumulative([[0,0],[0.10,1200],[0.30,2400],[0.55,3100],[0.80,3600],[1,3860]]);
+const hospitals = cumulative([[0,0],[0.10,520],[0.30,1080],[0.55,1450],[0.80,1700],[1,1840]]);
+new Chart(document.getElementById('infra'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Homes damaged/destroyed', data:homes, borderColor:'#f85149', yAxisID:'y' },
+    { label:'Schools', data:schools, borderColor:'#d29922', yAxisID:'y1' },
+    { label:'Hospitals', data:hospitals, borderColor:'#58a6ff', yAxisID:'y1' }
+  ]}, options:{...baseOpts, scales:{
+    x:baseOpts.scales.x,
+    y:{...baseOpts.scales.y, position:'left'},
+    y1:{...baseOpts.scales.y, position:'right', grid:{drawOnChartArea:false}}
+  }}
+});
+
+// Aid
+const aid = cumulative([[0,0],[0.05,40],[0.20,128],[0.40,200],[0.60,254],[0.80,294],[1,324]]);
+new Chart(document.getElementById('aid'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Western aid cumulative ($B)', data:aid, borderColor:'#3fb950', backgroundColor:'rgba(63,185,80,.10)', fill:true }]}, options:baseOpts
+});
+
+// Reconstruction need vs funded
+const need = cumulative([[0,0],[0.05,90],[0.20,180],[0.40,290],[0.60,380],[0.80,460],[1,524]]);
+const fund = cumulative([[0,0],[0.10,12],[0.30,46],[0.50,98],[0.70,148],[0.85,188],[1,220]]);
+new Chart(document.getElementById('recon'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Reconstruction need (WB RDNA, $B)', data:need, borderColor:'#f85149' },
+    { label:'Pledged / committed ($B)', data:fund, borderColor:'#3fb950', backgroundColor:'rgba(63,185,80,.10)', fill:true }
+  ]}, options:baseOpts
+});
+</script>
+</body>
+</html>

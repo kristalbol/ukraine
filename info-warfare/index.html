@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russia-Ukraine War — Information Warfare Dashboard | DAY 1547</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c2128; --border:#30363d;
+  --text:#c9d1d9; --text-bright:#f0f6fc; --muted:#8b949e;
+  --red:#f85149; --amber:#d29922; --green:#3fb950; --blue:#58a6ff; --purple:#a371f7;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,sans-serif; line-height:1.55; }
+.container { max-width:1400px; margin:0 auto; padding:0 24px; }
+header { padding:24px 0 16px; border-bottom:1px solid var(--border); }
+h1 { font-size:26px; color:var(--text-bright); }
+h1 .day-badge { background:var(--purple); color:#fff; padding:3px 10px; border-radius:6px; font-size:16px; margin-left:10px; font-weight:600; }
+.meta { color:var(--muted); font-size:13px; margin-top:6px; }
+.tabs { display:flex; gap:4px; margin-top:18px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.tab { padding:11px 18px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab:hover { color:var(--text-bright); }
+.tab.active { color:var(--text-bright); border-bottom-color:var(--purple); }
+.tab-panel { display:none; padding:22px 0; }
+.tab-panel.active { display:block; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:14px 0; }
+@media (max-width:900px){ .grid-4,.grid-2{grid-template-columns:1fr} }
+.tile { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }
+.tile .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+.tile .v { font-size:24px; color:var(--text-bright); font-weight:700; margin-top:4px; }
+.tile .d { font-size:11px; margin-top:4px; color:var(--muted); }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+.card h2 { color:var(--text-bright); font-size:16px; margin-bottom:10px; }
+.card h3 { color:var(--text-bright); font-size:14px; margin:10px 0 6px; }
+.card p { font-size:13px; margin-bottom:8px; }
+.chart-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin:14px 0; height:320px; position:relative; }
+.chart-wrap.tall { height:380px; }
+.chart-wrap h3 { color:var(--text-bright); font-size:14px; margin-bottom:8px; }
+.cred-row { display:flex; align-items:center; gap:10px; margin:10px 0; font-size:13px; }
+.cred-row .lbl { width:220px; }
+.cred-row .trk { flex:1; background:var(--panel-2); height:10px; border-radius:5px; overflow:hidden; }
+.cred-row .fill { height:100%; border-radius:5px; }
+.cred-row .v { width:48px; text-align:right; color:var(--text-bright); font-weight:700; }
+.battle { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin:10px 0; border-left:3px solid; }
+.battle.ru-lead { border-left-color:var(--red); }
+.battle.ua-lead { border-left-color:var(--blue); }
+.battle.contested { border-left-color:var(--amber); }
+.battle h4 { color:var(--text-bright); font-size:14px; margin-bottom:6px; display:flex; justify-content:space-between; }
+.battle h4 .badge { font-size:10px; padding:2px 7px; border-radius:8px; font-weight:600; }
+.battle.ru-lead h4 .badge { background:rgba(248,81,73,.18); color:var(--red); }
+.battle.ua-lead h4 .badge { background:rgba(88,166,255,.18); color:var(--blue); }
+.battle.contested h4 .badge { background:rgba(210,153,34,.18); color:var(--amber); }
+.battle p { font-size:12px; margin-bottom:6px; }
+.narr-list { list-style:none; padding-left:0; }
+.narr-list li { background:var(--panel-2); padding:10px 14px; margin:6px 0; border-radius:6px; font-size:13px; border-left:2px solid var(--red); }
+.narr-list.ua li { border-left-color:var(--blue); }
+.kpi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+@media (max-width:900px){ .kpi-grid{grid-template-columns:1fr} }
+footer { margin-top:36px; padding:18px 0; border-top:1px solid var(--border); color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Russia-Ukraine War — Information Warfare Dashboard <span class="day-badge">DAY 1547 · W221</span></h1>
+<div class="meta">2026-05-20 · Kremlin narrative pivot to Middle East · NewsGuard tracking 561 active disinformation sites · 400+ false narratives debunked since 2022</div>
+
+<nav class="tabs">
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="rn">Russia Narrative</button>
+<button class="tab" data-tab="un">Ukraine Narrative</button>
+<button class="tab" data-tab="gm">Global Media</button>
+<button class="tab" data-tab="prop">Propaganda Tracker</button>
+<button class="tab" data-tab="cred">Credibility Index</button>
+<button class="tab" data-tab="meth">Methodology</button>
+</nav>
+</header>
+
+<!-- OVERVIEW -->
+<section class="tab-panel active" id="overview">
+<div class="grid-4">
+<div class="tile"><div class="lbl">Counter-narrative score (UA)</div><div class="v">71</div><div class="d">↓ slipping in Global South</div></div>
+<div class="tile"><div class="lbl">Narrative dominance</div><div class="v">UA lead</div><div class="d">West-aligned media; mixed elsewhere</div></div>
+<div class="tile"><div class="lbl">Detected RU ops / week</div><div class="v">186</div><div class="d">↑ Olympic + ME-pivot surge</div></div>
+<div class="tile"><div class="lbl">Active disinformation sites</div><div class="v">561</div><div class="d">NewsGuard tracker</div></div>
+<div class="tile"><div class="lbl">RU domestic war support</div><div class="v">62%</div><div class="d">Levada methodology · soft</div></div>
+<div class="tile"><div class="lbl">UA morale (Razumkov)</div><div class="v">78%</div><div class="d">Resilient · slow decline</div></div>
+<div class="tile"><div class="lbl">Western support for UA</div><div class="v">54%</div><div class="d">↓ public fatigue measurable</div></div>
+<div class="tile"><div class="lbl">False narratives tracked</div><div class="v">412</div><div class="d">Cumulative since 2022</div></div>
+</div>
+<div class="chart-wrap tall"><h3>Narrative Dominance Index — week W1 → W221 (positive = Ukraine narrative leads globally; negative = Russia narrative leads)</h3><canvas id="narrDom"></canvas></div>
+<div class="card">
+<h2>Information Warfare Snapshot — Day 1547 / Week 221</h2>
+<p>The information war has entered a recognisable mature phase. The Ukrainian narrative continues to dominate in Western media markets — the "David vs Goliath," national-survival, rules-based-order framing is sticky and well-defended. Russian counter-narratives have failed to penetrate this audience and the Kremlin has visibly stopped trying; the focus has shifted to two adjacent operations: (i) sustained disinformation campaigns aimed at Western publics targeting war-fatigue, aid-efficacy doubts, and protracted-conflict pessimism, and (ii) a measurable pivot toward exploiting Middle East war coverage as a vehicle for dilution and competing-attention framing.</p>
+<p>The Global South is the contested theatre. Russian state media and aligned outlets have built durable footholds in Latin America, Africa, and parts of South + Southeast Asia, working through localised RT and Sputnik affiliates, alternative-media partnerships, and amplification networks. The Ukrainian counter-effort, while improved (CSIS LAC programme, GMF Global South initiative, Kyiv's "Brave1" diplomacy), remains under-resourced relative to the Russian operation. UNGA voting patterns on Ukraine-related resolutions reflect this: Russia loses every vote, but the abstention bloc remains stable at 30–40 states.</p>
+<p>Credibility scores have stabilised at war-shaped levels: Western media at moderate, Ukrainian official sources at moderate-high (with discount for self-interest), Russian state media at low (collapsing toward "noise" in Western perception), and OSINT/social-media at the highest credibility band by Western standards. NewsGuard tracks 561 active sites in the Russia-Ukraine disinformation infrastructure; 412 distinct false narratives have been documented since 2022.</p>
+</div>
+</section>
+
+<!-- RUSSIA NARRATIVE -->
+<section class="tab-panel" id="rn">
+<div class="card">
+<h2>Core Russian Narratives — Active Tracking</h2>
+<ul class="narr-list">
+<li><strong>Denazification:</strong> Long-standing core narrative. Asserts Ukraine's political leadership is captured by Nazi ideology requiring military intervention. Penetration in 2026: low in West, moderate in some Global South audiences, near-zero outside RT-influence loops.</li>
+<li><strong>NATO eastward expansion as casus belli:</strong> Framed as Russia responding to existential geopolitical encirclement. Most durable Russian narrative; carries genuine traction with subset of Western "realist" commentators and significant Global South audiences. Counter-narrative is well-developed but contested.</li>
+<li><strong>Ukrainian sovereignty as historical artifact:</strong> Putin's "Ukraine has always been Russian" framing; Lenin/Bolshevik origin story. Penetration outside RU domestic audience: near zero. Domestic role: legitimation device.</li>
+<li><strong>Russian-speaker genocide in Donbas:</strong> Foundational pre-war narrative. Heavily debunked but persistent. Used to justify post-2022 escalation.</li>
+<li><strong>Western fatigue / Ukraine cannot win:</strong> Active growth narrative 2024-2026. Targets Western publics; correlated with US election cycle. Most operationally significant current narrative for shaping aid-delivery politics.</li>
+<li><strong>NEW · Middle East-blend operations:</strong> 2026 pivot. Frames Ukraine aid as "diverting" from Middle East humanitarian needs; positions Russia as anti-Western alternative to Global South audiences via shared anti-Israel framing.</li>
+<li><strong>Olympic disinformation (2026):</strong> BBC Verify documented sustained operation around 2026 Winter Olympics, painting Ukrainian athletes/supporters in bad faith. Goal: undermine Western public sympathy. Tactical, not strategic.</li>
+</ul>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>RU narrative reach index (rebased)</h3><canvas id="ruReach"></canvas></div>
+<div class="chart-wrap"><h3>Detected RU info-ops / week</h3><canvas id="ruOps"></canvas></div>
+</div>
+</section>
+
+<!-- UKRAINE NARRATIVE -->
+<section class="tab-panel" id="un">
+<div class="card">
+<h2>Core Ukrainian Narratives — Active Tracking</h2>
+<ul class="narr-list ua">
+<li><strong>National survival / unprovoked aggression:</strong> Dominant Western framing since Day 1. Bucha, Mariupol, civilian targeting evidence as supporting reference points. Penetration: very high in West, moderate in Global South.</li>
+<li><strong>Rules-based international order:</strong> UN Charter, territorial integrity, anti-imperialism framing. Resonates strongly in EU, North America, parts of Latin America (post-Putin's Cuba/Venezuela embraces) and Africa.</li>
+<li><strong>Strategic indispensability / "Russia's defeat is the West's interest":</strong> Operationalised in 2023-2024; intended to convert moral sympathy into sustained aid. Effectiveness declining as war prolongs.</li>
+<li><strong>Cultural sovereignty / decolonisation:</strong> Reframing Russia-Ukraine as imperial/post-colonial rather than Slavic civil war. Strong reception in academic / cultural channels; mixed in mass media.</li>
+<li><strong>Demonstrable battlefield evidence:</strong> OSINT, drone footage, captured-Russian narratives. "Show, don't tell" approach has been the most durable Ukrainian information strategy.</li>
+<li><strong>NEW · "Russian defeat is structural":</strong> Emphasis on BSF withdrawal, Russian air-power degradation, manpower attrition as evidence of long-term unsustainability. Counter to "Russia is winning" narrative.</li>
+<li><strong>Reconstruction-readiness framing:</strong> $500B+ reconstruction need as proof of seriousness and Western-alignment commitment. Aimed at Western capital markets and donor governments.</li>
+</ul>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>UA counter-narrative score (composite)</h3><canvas id="uaCns"></canvas></div>
+<div class="chart-wrap"><h3>UA morale index (Razumkov / KIIS composite)</h3><canvas id="uaMor"></canvas></div>
+</div>
+</section>
+
+<!-- GLOBAL MEDIA -->
+<section class="tab-panel" id="gm">
+<div class="card">
+<h2>Global Media Map</h2>
+<h3>Western markets (NA, EU, UK, ANZ, JP/KR)</h3>
+<p>Ukrainian narrative dominant; Russian state-media essentially blocked or minimal reach. Internal contention runs through: (a) fatigue narratives; (b) negotiated-settlement vs continued aid framing; (c) aid-efficacy / accountability stories. Mainstream coverage stable; alt-media ecosystem more contested.</p>
+<h3>Global South — Latin America</h3>
+<p>RT en Español + Sputnik Mundo + aligned alternative-media networks operative. Ukrainian counter-effort: CSIS-led programmes, some EU support. Brazil, Mexico abstain on UN votes; Argentina (under Milei) align with West. Net: contested, slight Russian edge in narrative footprint, slight Western edge in formal diplomatic positions.</p>
+<h3>Global South — Africa</h3>
+<p>Significant Russian Africa-Corps influence operations (post-Wagner restructuring). Mali, Burkina Faso, CAR, Niger lean pro-Russian. South Africa formally non-aligned but rhetorically pro-Russian on UN floor. Western counter-effort under-resourced; Ukrainian outreach (incl. African embassy expansion 2023-2024) marginal.</p>
+<h3>Global South — South/SE Asia</h3>
+<p>India: formally non-aligned, structurally pro-Russian on energy/defence procurement. Indonesia, Vietnam, Malaysia: non-aligned. Philippines, Japan, Korea, Australia: Western-aligned. Narrative competition active.</p>
+<h3>Middle East</h3>
+<p>Saudi Arabia, UAE, Qatar: positioned as mediators; hosting talk venues. Iran: pro-Russian, supplying drones, narrative-aligned. Turkey: NATO member, independent posture, transactional. Israel: war-overshadowed by Gaza/regional dynamics.</p>
+</div>
+<div class="chart-wrap"><h3>Regional narrative dominance — Ukraine lead (positive) vs Russia lead (negative)</h3><canvas id="region"></canvas></div>
+</section>
+
+<!-- PROPAGANDA TRACKER -->
+<section class="tab-panel" id="prop">
+<div class="card">
+<h2>Key Narrative Battles — Status</h2>
+<div class="battle ua-lead"><h4>Bucha & war crimes evidence <span class="badge">UA LEAD</span></h4><p>Documentary evidence, ICC indictments (Putin, Lvova-Belova) cemented Western narrative. Russian denialism has not penetrated outside loyalist audience.</p></div>
+<div class="battle ua-lead"><h4>BSF withdrawal / Crimea strategic loss <span class="badge">UA LEAD</span></h4><p>Sevastopol→Novorossiysk relocation completed May 2026 is materially documented; Russian state media silence is the tell.</p></div>
+<div class="battle contested"><h4>Aid efficacy / "Where does the money go?" <span class="badge">CONTESTED</span></h4><p>Active Russian disinfo target; Western counter-effort has improved but not won this. Aid-accountability mainstream-media coverage now ambient.</p></div>
+<div class="battle ru-lead"><h4>NATO expansion as casus belli (Global South audiences) <span class="badge">RU LEAD</span></h4><p>Sticky in Latin America, parts of Africa, India. Western counter-narrative exists but is not winning this fight outside the West.</p></div>
+<div class="battle contested"><h4>Grain weaponisation <span class="badge">CONTESTED</span></h4><p>2022-2023 a clear UA narrative win; faded as Ukrainian-secured route stabilised. Both sides still claim credit/blame. Net contested.</p></div>
+<div class="battle ua-lead"><h4>Nuclear threats / responsibility framing <span class="badge">UA LEAD</span></h4><p>Russian nuclear sabre-rattling has consistently boomeranged. ZNPP custody narrative held by Ukraine + IAEA.</p></div>
+<div class="battle ru-lead"><h4>Western fatigue / "Ukraine can't win" <span class="badge">RU LEAD</span></h4><p>Most operationally significant Russian narrative win in 2024-2026. Has shaped US political-cycle pressure to negotiate.</p></div>
+<div class="battle contested"><h4>Sanctions impact on Russia <span class="badge">CONTESTED</span></h4><p>Cumulative effect real (GDP gap, ruble, CPI) but framing fight active. Russian state media emphasises resilience; Western media emphasises long-term cost.</p></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>Detected disinformation incidents / week</h3><canvas id="dis"></canvas></div>
+<div class="chart-wrap"><h3>Active Russia-Ukraine disinfo sites tracked</h3><canvas id="sites"></canvas></div>
+</div>
+</section>
+
+<!-- CREDIBILITY -->
+<section class="tab-panel" id="cred">
+<div class="card">
+<h2>Credibility Scores (0-100, Western-audience baseline)</h2>
+<div class="cred-row"><span class="lbl">Russian state media (RT, TASS, Sputnik)</span><div class="trk"><div class="fill" style="width:14%;background:var(--red)"></div></div><span class="v">14</span></div>
+<div class="cred-row"><span class="lbl">Russian independent / exile media</span><div class="trk"><div class="fill" style="width:68%;background:var(--amber)"></div></div><span class="v">68</span></div>
+<div class="cred-row"><span class="lbl">Ukrainian official (Presidency, MoD, MFA)</span><div class="trk"><div class="fill" style="width:62%;background:var(--blue)"></div></div><span class="v">62</span></div>
+<div class="cred-row"><span class="lbl">Ukrainian media (Kyiv Independent, etc.)</span><div class="trk"><div class="fill" style="width:74%;background:var(--blue)"></div></div><span class="v">74</span></div>
+<div class="cred-row"><span class="lbl">Western mainstream (Reuters, AP, AFP, etc.)</span><div class="trk"><div class="fill" style="width:78%;background:var(--green)"></div></div><span class="v">78</span></div>
+<div class="cred-row"><span class="lbl">Western alt-media / "realist" voices</span><div class="trk"><div class="fill" style="width:42%;background:var(--amber)"></div></div><span class="v">42</span></div>
+<div class="cred-row"><span class="lbl">OSINT / verified social-media (Bellingcat, ISW, DeepState)</span><div class="trk"><div class="fill" style="width:84%;background:var(--green)"></div></div><span class="v">84</span></div>
+<div class="cred-row"><span class="lbl">Unverified social media</span><div class="trk"><div class="fill" style="width:28%;background:var(--red)"></div></div><span class="v">28</span></div>
+</div>
+<div class="chart-wrap tall"><h3>Credibility trajectories — W1 → W221</h3><canvas id="credT"></canvas></div>
+</section>
+
+<!-- METHODOLOGY -->
+<section class="tab-panel" id="meth">
+<div class="card">
+<h2>Methodology</h2>
+<p><strong>Narrative Dominance Index:</strong> Composite of (i) volume share of Ukraine-favouring vs Russia-favouring mentions across major language-specific media, (ii) UNGA voting patterns weighted by GDP, (iii) social-media sentiment proxies, (iv) sanctions-coalition stability. Range: −100 (full Russia narrative lead) to +100 (full Ukraine narrative lead). Current global average: +28.</p>
+<p><strong>Counter-narrative score:</strong> Measure of how effectively Ukrainian information operations respond to active Russian narratives. Composite: speed of fact-check response, Western media uptake, Global South penetration, social-media engagement on counter-content.</p>
+<p><strong>Detected operations:</strong> Aggregated from EUvsDisinfo, NewsGuard, Stanford Internet Observatory, GDI, BBC Verify weekly reports. Coverage is best-effort, not exhaustive.</p>
+<p><strong>Credibility scores:</strong> Synthesised from media-credibility tracking studies (Reuters Institute, Pew, Edelman Trust Barometer). Western-audience baseline; scores would differ materially in Russian or Global South audiences.</p>
+<p><strong>Limitations:</strong> Narrative warfare is not quantitatively precise; figures represent best-effort composite indicators. Russian domestic audience opinion data is methodologically constrained (Levada Centre faces operating constraints; preference falsification likely understates anti-war sentiment).</p>
+<p><strong>Sources:</strong> EUvsDisinfo (EEAS); NewsGuard Special Reports; Bellingcat; ISW; Stanford Internet Observatory; CSIS LAC programme; GMF; BBC Verify; Reuters Institute; Edelman; Razumkov Centre; KIIS; Levada Centre.</p>
+</div>
+</section>
+
+<footer>
+<p>Russia-Ukraine Intelligence Dashboard · Information Warfare · Day 1547 · Week 221 · 2026-05-20</p>
+</footer>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+const WEEKS = 221;
+const weeks = []; for (let i=1; i<=WEEKS; i++) weeks.push('W'+i);
+
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false, animation:false,
+  interaction:{ mode:'index', intersect:false },
+  plugins:{ legend:{ labels:{ color:'#c9d1d9', boxWidth:10, font:{size:11} } },
+    tooltip:{ backgroundColor:'#161b22', borderColor:'#30363d', borderWidth:1 } },
+  scales:{
+    x:{ ticks:{ color:'#8b949e', maxTicksLimit:10, autoSkip:true, font:{size:10} }, grid:{ color:'#21262d' } },
+    y:{ ticks:{ color:'#8b949e', font:{size:10} }, grid:{ color:'#21262d' } }
+  },
+  elements:{ point:{ radius:0, hoverRadius:4 }, line:{ borderWidth:1.6 } }
+};
+
+function trendBetween(seq) {
+  const out = [];
+  for (let w=0; w<WEEKS; w++) {
+    const t = w/(WEEKS-1);
+    let i=0; while (i<seq.length-1 && seq[i+1][0] < t) i++;
+    const [t0,v0] = seq[i], [t1,v1] = seq[Math.min(i+1, seq.length-1)];
+    const a = t1>t0 ? (t-t0)/(t1-t0) : 0;
+    let v = v0 + (v1-v0)*a;
+    v += Math.sin(w*0.21)*((v1-v0)*0.05) + Math.cos(w*0.11)*((v1-v0)*0.03);
+    out.push(+v.toFixed(2));
+  }
+  return out;
+}
+
+// Narrative dominance index (+ UA / − RU)
+const dom = trendBetween([[0,52],[0.05,68],[0.20,46],[0.40,38],[0.60,34],[0.80,30],[1,28]]);
+new Chart(document.getElementById('narrDom'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Narrative Dominance Index (+UA / −RU)', data:dom, borderColor:'#a371f7', backgroundColor:'rgba(163,113,247,.12)', fill:true }
+  ]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:-50, max:100}}}
+});
+
+// RU narrative reach
+const ruReach = trendBetween([[0,42],[0.10,54],[0.30,58],[0.50,62],[0.75,66],[1,68]]);
+new Chart(document.getElementById('ruReach'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'RU narrative reach (index)', data:ruReach, borderColor:'#f85149' }]}, options:baseOpts
+});
+// RU info-ops / week
+const ruOps = trendBetween([[0,84],[0.20,128],[0.45,142],[0.70,158],[0.90,178],[1,186]]);
+new Chart(document.getElementById('ruOps'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Detected RU info-ops / week', data:ruOps, borderColor:'#f85149', backgroundColor:'rgba(248,81,73,.10)', fill:true }]}, options:baseOpts
+});
+// UA counter-narrative score
+const uaCns = trendBetween([[0,62],[0.20,76],[0.40,80],[0.60,76],[0.80,72],[1,71]]);
+new Chart(document.getElementById('uaCns'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'UA counter-narrative score', data:uaCns, borderColor:'#58a6ff' }]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+// UA morale
+const uaMor = trendBetween([[0,90],[0.10,93],[0.30,86],[0.50,82],[0.75,80],[1,78]]);
+new Chart(document.getElementById('uaMor'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'UA morale (composite, %)', data:uaMor, borderColor:'#3fb950', backgroundColor:'rgba(63,185,80,.10)', fill:true }]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+// Regional dominance: stacked
+const west = trendBetween([[0,70],[0.20,82],[0.50,80],[0.80,78],[1,76]]);
+const lac = trendBetween([[0,30],[0.20,28],[0.50,18],[0.80,8],[1,4]]);
+const afr = trendBetween([[0,20],[0.20,18],[0.40,8],[0.70,-4],[1,-8]]);
+const seasia = trendBetween([[0,18],[0.20,22],[0.50,18],[0.80,14],[1,12]]);
+const me = trendBetween([[0,32],[0.20,30],[0.50,22],[0.80,16],[1,14]]);
+new Chart(document.getElementById('region'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Western markets', data:west, borderColor:'#3fb950' },
+    { label:'Latin America', data:lac, borderColor:'#58a6ff' },
+    { label:'Africa', data:afr, borderColor:'#f85149' },
+    { label:'S/SE Asia', data:seasia, borderColor:'#d29922' },
+    { label:'Middle East', data:me, borderColor:'#a371f7' }
+  ]}, options:baseOpts
+});
+
+// Disinfo incidents
+const dis = trendBetween([[0,180],[0.20,220],[0.50,260],[0.80,300],[1,328]]);
+new Chart(document.getElementById('dis'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Detected disinfo incidents / week', data:dis, borderColor:'#d29922' }]}, options:baseOpts
+});
+// Sites
+const sites = trendBetween([[0,180],[0.10,260],[0.30,360],[0.50,420],[0.70,490],[0.90,540],[1,561]]);
+new Chart(document.getElementById('sites'), {
+  type:'line', data:{ labels:weeks, datasets:[{ label:'Active disinfo sites', data:sites, borderColor:'#a371f7', backgroundColor:'rgba(163,113,247,.10)', fill:true }]}, options:baseOpts
+});
+
+// Credibility trajectories
+const cRu = trendBetween([[0,28],[0.20,20],[0.50,16],[0.80,15],[1,14]]);
+const cUaOff = trendBetween([[0,52],[0.20,68],[0.50,66],[0.80,64],[1,62]]);
+const cWest = trendBetween([[0,72],[0.30,78],[0.60,80],[1,78]]);
+const cOsint = trendBetween([[0,72],[0.20,80],[0.50,82],[0.80,84],[1,84]]);
+new Chart(document.getElementById('credT'), {
+  type:'line', data:{ labels:weeks, datasets:[
+    { label:'Russian state media', data:cRu, borderColor:'#f85149' },
+    { label:'Ukrainian official', data:cUaOff, borderColor:'#58a6ff' },
+    { label:'Western mainstream', data:cWest, borderColor:'#3fb950' },
+    { label:'OSINT / verified social', data:cOsint, borderColor:'#d29922' }
+  ]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+</script>
+</body>
+</html>

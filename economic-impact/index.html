@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russia-Ukraine War — Economic Impact Dashboard | DAY 1547</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:#0d1117; --panel:#161b22; --panel-2:#1c2128; --border:#30363d;
+  --text:#c9d1d9; --text-bright:#f0f6fc; --muted:#8b949e;
+  --red:#f85149; --amber:#d29922; --green:#3fb950; --blue:#58a6ff; --purple:#a371f7;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.55; }
+.container { max-width:1400px; margin:0 auto; padding:0 24px; }
+header { padding:24px 0 16px; border-bottom:1px solid var(--border); }
+h1 { font-size:26px; color:var(--text-bright); }
+h1 .day-badge { background:var(--amber); color:#000; padding:3px 10px; border-radius:6px; font-size:16px; margin-left:10px; font-weight:600; }
+.meta { color:var(--muted); font-size:13px; margin-top:6px; }
+.tabs { display:flex; gap:4px; margin-top:18px; border-bottom:1px solid var(--border); overflow-x:auto; }
+.tab { padding:11px 18px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:14px; font-weight:500; border-bottom:2px solid transparent; white-space:nowrap; }
+.tab:hover { color:var(--text-bright); }
+.tab.active { color:var(--text-bright); border-bottom-color:var(--amber); }
+.tab-panel { display:none; padding:22px 0; }
+.tab-panel.active { display:block; }
+.grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:14px 0; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0; }
+.grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:14px 0; }
+@media (max-width:900px){ .grid-4,.grid-3,.grid-2{grid-template-columns:repeat(2,1fr)} }
+.tile { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }
+.tile .lbl { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+.tile .v { font-size:22px; color:var(--text-bright); font-weight:700; margin-top:4px; }
+.tile .d { font-size:11px; margin-top:4px; }
+.tile .d.up { color:var(--red); }
+.tile .d.dn { color:var(--green); }
+.tile .d.n  { color:var(--muted); }
+.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; margin:14px 0; }
+.card h2 { color:var(--text-bright); font-size:16px; margin-bottom:10px; }
+.card h3 { color:var(--text-bright); font-size:14px; margin:10px 0 6px; }
+.card p { font-size:13px; margin-bottom:8px; }
+.chart-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; margin:14px 0; height:340px; position:relative; }
+.chart-wrap.tall { height:380px; }
+.chart-wrap h3 { color:var(--text-bright); font-size:14px; margin-bottom:8px; }
+.bar-row { display:flex; align-items:center; gap:8px; margin:8px 0; font-size:12px; }
+.bar-row .lbl { width:200px; color:var(--text); }
+.bar-row .trk { flex:1; background:var(--panel-2); height:8px; border-radius:4px; overflow:hidden; }
+.bar-row .fill { height:100%; }
+.bar-row .v { width:80px; text-align:right; color:var(--text-bright); font-weight:600; }
+.regional { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media (max-width:900px){ .regional{grid-template-columns:repeat(2,1fr)} }
+.reg { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
+.reg .head { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.reg .flag { font-size:22px; }
+.reg .name { color:var(--text-bright); font-weight:700; font-size:14px; }
+.reg p { font-size:12px; margin-bottom:4px; }
+.reg .stat { display:flex; justify-content:space-between; font-size:12px; margin:4px 0; }
+.reg .stat .k { color:var(--muted); }
+.reg .stat .v { color:var(--text-bright); font-weight:600; }
+.risk-ring { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+@media (max-width:900px){ .risk-ring{grid-template-columns:repeat(2,1fr)} }
+.risk { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px; text-align:center; border-top:3px solid; }
+.risk h3 { color:var(--text-bright); font-size:13px; margin-bottom:8px; }
+.risk .val { font-size:36px; font-weight:700; font-variant-numeric:tabular-nums; }
+.risk .lvl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+.risk.high { border-top-color:var(--red); } .risk.high .val { color:var(--red); }
+.risk.med { border-top-color:var(--amber); } .risk.med .val { color:var(--amber); }
+.risk.low { border-top-color:var(--green); } .risk.low .val { color:var(--green); }
+footer { margin-top:36px; padding:18px 0; border-top:1px solid var(--border); color:var(--muted); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>Russia-Ukraine War — Economic Impact Dashboard <span class="day-badge">DAY 1547</span></h1>
+<div class="meta">2026-05-20 · EU Russian-LNG short-term ban active · pipeline ban June 17 · wheat futures $6.60/bu · NATO 5% commitment locked in</div>
+
+<nav class="tabs">
+<button class="tab active" data-tab="overview">Overview</button>
+<button class="tab" data-tab="energy">Energy</button>
+<button class="tab" data-tab="markets">Markets</button>
+<button class="tab" data-tab="trade">Trade</button>
+<button class="tab" data-tab="macro">Macro</button>
+<button class="tab" data-tab="regional">Regional</button>
+<button class="tab" data-tab="risk">Risk Index</button>
+</nav>
+</header>
+
+<!-- OVERVIEW -->
+<section class="tab-panel active" id="overview">
+<div class="grid-4">
+<div class="tile"><div class="lbl">TTF Gas (€/MWh)</div><div class="v">€34.20</div><div class="d dn">Range: 28–42 since Q4 2025</div></div>
+<div class="tile"><div class="lbl">Brent Crude ($/bbl)</div><div class="v">$74.40</div><div class="d n">Risk premium thinning</div></div>
+<div class="tile"><div class="lbl">USD/RUB</div><div class="v">94.5</div><div class="d up">Pressured by sanctions enforcement</div></div>
+<div class="tile"><div class="lbl">USD/UAH</div><div class="v">41.7</div><div class="d n">Managed by NBU</div></div>
+<div class="tile"><div class="lbl">Wheat ($/bushel)</div><div class="v">$6.60</div><div class="d up">Tightest US supply outlook since 2024</div></div>
+<div class="tile"><div class="lbl">VIX</div><div class="v">17.2</div><div class="d n">Below war-onset spike</div></div>
+<div class="tile"><div class="lbl">EU gas storage</div><div class="v">82.8%</div><div class="d dn">Operational buffer adequate</div></div>
+<div class="tile"><div class="lbl">Aid pipeline cumulative</div><div class="v">$324 B</div><div class="d n">Slowing tranches</div></div>
+</div>
+
+<div class="chart-wrap tall"><h3>Composite Economic Pressure Index — Day 0 → Day 1547</h3><canvas id="cpx"></canvas></div>
+
+<div class="card">
+<h2>Economic Snapshot — Day 1547</h2>
+<p>The economic geography of the war has stabilised into a recognisable post-shock equilibrium. The acute disruptions of 2022 (energy price spike, ruble collapse, grain export halt) have been replaced by a slower set of structural adjustments. EU gas decoupling, which looked aspirational in mid-2022, is now operationally live: the short-term contract ban entered force on 25 April 2026; pipeline gas under short-term contracts is banned from 17 June; long-term contracts unwind by Jan 2027 (LNG) and Sep 2027 (pipeline). Russian gas, still 13% of EU imports in 2025, will be effectively zero by H2 2027.</p>
+<p>Russia's economy continues to function on a war footing — defence sector expansion, import substitution at the margin, parallel-import sanctions evasion — but at compounding cost. Secondary sanctions enforcement against third-country facilitators has tightened materially under the 19th package. The ruble has weakened (USD/RUB ~94) without inflation control breaking; CBR holds the policy rate elevated. Ukrainian GDP recovery is slow and conditional on Western aid pipeline continuity; the macroeconomic burden has shifted from emergency stabilisation to multi-year reconstruction planning, with World Bank damage estimates now exceeding $500 billion.</p>
+<p>Commodity markets have largely priced through the war. Wheat is elevated but not crisis-level. Energy markets are post-Russian Europe, post-Iran-tail-risk normal. NATO defence spending is in a structural up-cycle locked in by the Hague 5%-by-2035 commitment; defence-industrial base capacity, not budget, is the binding constraint.</p>
+</div>
+</section>
+
+<!-- ENERGY -->
+<section class="tab-panel" id="energy">
+<div class="grid-4">
+<div class="tile"><div class="lbl">TTF Front-month</div><div class="v">€34.20/MWh</div><div class="d n">Within 28–42 range</div></div>
+<div class="tile"><div class="lbl">Henry Hub</div><div class="v">$3.85/MMBtu</div><div class="d n">Stable</div></div>
+<div class="tile"><div class="lbl">Brent</div><div class="v">$74.40/bbl</div><div class="d n">Range-bound</div></div>
+<div class="tile"><div class="lbl">EU storage</div><div class="v">82.8%</div><div class="d dn">Above 5-yr avg</div></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>TTF Natural Gas (€/MWh) — full war period</h3><canvas id="ttf"></canvas></div>
+<div class="chart-wrap"><h3>Brent Crude ($/bbl)</h3><canvas id="brent"></canvas></div>
+<div class="chart-wrap"><h3>European LNG imports vs Russian pipeline gas (relative index)</h3><canvas id="lng"></canvas></div>
+<div class="chart-wrap"><h3>EU gas storage % full</h3><canvas id="storage"></canvas></div>
+</div>
+<div class="card">
+<h2>Energy Decoupling — Operational Status</h2>
+<p><strong>Pipeline flows:</strong> Nord Stream 1 & 2 destroyed (Sep 2022); Yamal-Europe inactive since 2022; TurkStream still operational into Hungary + Serbia. Ukraine transit terminated end-2024.</p>
+<p><strong>LNG:</strong> Russian LNG short-term contract ban in force Apr 25, 2026; long-term contracts wind down through Jan 1, 2027. EU replacement supply: US LNG, Qatar long-term contracts, Norway max throughput. Slack in 2026 winter outlook acceptable.</p>
+<p><strong>Coal:</strong> Russian coal long banned. Marginal coal generation surge in 2022 reversed; renewable build accelerated under REPowerEU.</p>
+<p><strong>Nuclear:</strong> Rosatom retains supply relationships with Hungary (Paks), Czech Republic (Dukovany); enriched uranium dependency under multi-year unwinding.</p>
+</div>
+</section>
+
+<!-- MARKETS -->
+<section class="tab-panel" id="markets">
+<div class="grid-4">
+<div class="tile"><div class="lbl">DAX</div><div class="v">21,840</div><div class="d dn">Defence stocks leading</div></div>
+<div class="tile"><div class="lbl">FTSE 100</div><div class="v">8,920</div><div class="d n">Defensive earnings</div></div>
+<div class="tile"><div class="lbl">MOEX</div><div class="v">3,140</div><div class="d n">Closed loop</div></div>
+<div class="tile"><div class="lbl">EuroStoxx Aerospace & Defence</div><div class="v">2,460</div><div class="d dn">+186% since pre-war</div></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>European indices (rebased to 100, Day 0 = Feb 24 2022)</h3><canvas id="indices"></canvas></div>
+<div class="chart-wrap"><h3>FX: USD/RUB & USD/UAH</h3><canvas id="fx"></canvas></div>
+<div class="chart-wrap"><h3>European defence stocks composite (Rheinmetall, BAE, Leonardo, Saab, Thales) — rebased</h3><canvas id="def"></canvas></div>
+<div class="chart-wrap"><h3>VIX</h3><canvas id="vix"></canvas></div>
+</div>
+</section>
+
+<!-- TRADE -->
+<section class="tab-panel" id="trade">
+<div class="grid-4">
+<div class="tile"><div class="lbl">Wheat (CBOT)</div><div class="v">$6.60/bu</div><div class="d up">Tight US supply outlook</div></div>
+<div class="tile"><div class="lbl">Corn (CBOT)</div><div class="v">$4.85/bu</div><div class="d n">Range-bound</div></div>
+<div class="tile"><div class="lbl">Sunflower oil (Rotterdam)</div><div class="v">$1,180/t</div><div class="d n">Off 2022 peak</div></div>
+<div class="tile"><div class="lbl">Baltic Dry Index</div><div class="v">1,485</div><div class="d n">Normal range</div></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>Grain prices — wheat & corn ($/bu)</h3><canvas id="grain"></canvas></div>
+<div class="chart-wrap"><h3>Fertilizer index (urea, ammonia, potash composite)</h3><canvas id="fert"></canvas></div>
+<div class="chart-wrap"><h3>Black Sea shipping insurance premium (basis points)</h3><canvas id="bsship"></canvas></div>
+<div class="chart-wrap"><h3>Parallel-import / sanctions-evasion proxy (CIS, UAE, Turkey RU re-exports)</h3><canvas id="parimp"></canvas></div>
+</div>
+<div class="card">
+<h2>Trade Geometry</h2>
+<p><strong>Ukrainian grain corridor:</strong> operating on Ukrainian-secured route since Aug 2023; Romanian/Danube alternative routes also active. Ukrainian grain exports back to ~75% of pre-war volumes.</p>
+<p><strong>Sanctions evasion:</strong> well-mapped parallel-import flows through CIS (Kazakhstan, Armenia, Georgia, Kyrgyzstan), Turkey, UAE. 19th sanctions package targets secondary enforcement; CIS transit volumes declining marginally under banking pressure.</p>
+<p><strong>Russian oil:</strong> redirected to India, China at discounted prices. Price-cap enforcement uneven; "dark fleet" tankers in expanded use.</p>
+</div>
+</section>
+
+<!-- MACRO -->
+<section class="tab-panel" id="macro">
+<div class="grid-4">
+<div class="tile"><div class="lbl">EU HICP (YoY)</div><div class="v">2.4%</div><div class="d dn">Back near target</div></div>
+<div class="tile"><div class="lbl">EU industrial output (YoY)</div><div class="v">+1.2%</div><div class="d n">Mild expansion</div></div>
+<div class="tile"><div class="lbl">EU consumer confidence</div><div class="v">−10.4</div><div class="d n">Below pre-war</div></div>
+<div class="tile"><div class="lbl">NATO Europe defence % GDP (avg)</div><div class="v">2.6%</div><div class="d up">+20% spending 2025</div></div>
+<div class="tile"><div class="lbl">Russian GDP (est cumulative gap vs counterfactual)</div><div class="v">−9 to −12%</div><div class="d up">Compounding</div></div>
+<div class="tile"><div class="lbl">Russian inflation</div><div class="v">7.8%</div><div class="d up">CBR policy rate elevated</div></div>
+<div class="tile"><div class="lbl">UA GDP (level vs 2021)</div><div class="v">~86%</div><div class="d n">Conditional on aid</div></div>
+<div class="tile"><div class="lbl">UA defence % GDP</div><div class="v">~28%</div><div class="d up">War-economy</div></div>
+</div>
+<div class="grid-2">
+<div class="chart-wrap"><h3>Inflation trajectories: EU HICP vs Russia CPI vs Ukraine CPI</h3><canvas id="inflation"></canvas></div>
+<div class="chart-wrap"><h3>Defence spending % GDP — NATO Europe avg vs Poland vs Germany</h3><canvas id="defspend"></canvas></div>
+</div>
+</section>
+
+<!-- REGIONAL -->
+<section class="tab-panel" id="regional">
+<div class="regional">
+<div class="reg"><div class="head"><span class="flag">🇺🇦</span><span class="name">Ukraine</span></div>
+<p>War economy with reconstruction overlay.</p>
+<div class="stat"><span class="k">GDP vs 2021</span><span class="v">~86%</span></div>
+<div class="stat"><span class="k">Defence % GDP</span><span class="v">~28%</span></div>
+<div class="stat"><span class="k">Inflation</span><span class="v">~7.6%</span></div>
+<div class="stat"><span class="k">Reconstruction need</span><span class="v">$500B+</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🇷🇺</span><span class="name">Russia</span></div>
+<p>Sanctioned, war-financed, structurally degrading.</p>
+<div class="stat"><span class="k">Cumulative GDP gap</span><span class="v">−9 to −12%</span></div>
+<div class="stat"><span class="k">Inflation</span><span class="v">7.8%</span></div>
+<div class="stat"><span class="k">Policy rate</span><span class="v">21.0%</span></div>
+<div class="stat"><span class="k">Reserves frozen (EU)</span><span class="v">€210B</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🇪🇺</span><span class="name">EU / Eurozone</span></div>
+<p>Energy decoupling delivered; defence ramp ongoing.</p>
+<div class="stat"><span class="k">HICP YoY</span><span class="v">2.4%</span></div>
+<div class="stat"><span class="k">ECB rate</span><span class="v">2.25%</span></div>
+<div class="stat"><span class="k">Defence % GDP avg</span><span class="v">2.6%</span></div>
+<div class="stat"><span class="k">RU gas share</span><span class="v">13%→0</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🇺🇸</span><span class="name">United States</span></div>
+<p>Aid pipeline conditional; election overhang.</p>
+<div class="stat"><span class="k">CPI YoY</span><span class="v">2.7%</span></div>
+<div class="stat"><span class="k">Fed funds</span><span class="v">3.75%</span></div>
+<div class="stat"><span class="k">Defence % GDP</span><span class="v">3.4%</span></div>
+<div class="stat"><span class="k">UA aid cumulative</span><span class="v">$92B</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🇨🇳</span><span class="name">China</span></div>
+<p>Structural beneficiary; arbitraging cheap Russian commodities.</p>
+<div class="stat"><span class="k">RU oil imports</span><span class="v">+38% vs 2021</span></div>
+<div class="stat"><span class="k">RU gas imports</span><span class="v">Power-of-Siberia 1 max; PoS 2 stalled</span></div>
+<div class="stat"><span class="k">RU trade share</span><span class="v">CN: 35% of RU total</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🌍</span><span class="name">Emerging Markets</span></div>
+<p>Non-aligned, arbitraging; food security tail risk.</p>
+<div class="stat"><span class="k">EM equity (vs 2021)</span><span class="v">+18%</span></div>
+<div class="stat"><span class="k">USD sovereign yields</span><span class="v">Off peak</span></div>
+<div class="stat"><span class="k">Parallel-import volumes</span><span class="v">Declining margin</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🌾</span><span class="name">Food-Importing Nations</span></div>
+<p>Wheat-elevated but not crisis; fertiliser back to range.</p>
+<div class="stat"><span class="k">Wheat $/bu</span><span class="v">$6.60</span></div>
+<div class="stat"><span class="k">FAO Food Price Index</span><span class="v">126.4</span></div>
+<div class="stat"><span class="k">WFP funding gap</span><span class="v">Persistent</span></div></div>
+<div class="reg"><div class="head"><span class="flag">🇹🇷</span><span class="name">Turkey & corridor states</span></div>
+<p>Bosphorus gatekeeper; sanctions arbitrage role.</p>
+<div class="stat"><span class="k">CPI YoY</span><span class="v">~38%</span></div>
+<div class="stat"><span class="k">Lira</span><span class="v">Weak, managed</span></div>
+<div class="stat"><span class="k">Trade w/ RU</span><span class="v">Expanded role</span></div></div>
+</div>
+</section>
+
+<!-- RISK -->
+<section class="tab-panel" id="risk">
+<div class="risk-ring">
+<div class="risk med"><h3>Energy Security</h3><div class="val">42</div><div class="lvl">Moderate · improving</div></div>
+<div class="risk med"><h3>Sanctions Effectiveness</h3><div class="val">58</div><div class="lvl">Moderate · tightening</div></div>
+<div class="risk low"><h3>Food Crisis</h3><div class="val">31</div><div class="lvl">Low · grain corridor stable</div></div>
+<div class="risk med"><h3>Nuclear Risk</h3><div class="val">34</div><div class="lvl">Moderate · elevated baseline</div></div>
+</div>
+<div class="chart-wrap tall"><h3>Risk sub-indices — full war period (0-100)</h3><canvas id="risk"></canvas></div>
+<div class="card">
+<h2>Risk Index Methodology</h2>
+<p><strong>Energy Security (42):</strong> 0=catastrophic disruption, 100=full RU dependency. Lower-is-safer index inverted for display. Current 42 reflects effective EU decoupling progress.</p>
+<p><strong>Sanctions Effectiveness (58):</strong> 0=ineffective, 100=full enforcement. Captures secondary enforcement, parallel-import attrition, ruble depreciation, CBR rate, GDP gap.</p>
+<p><strong>Food Crisis (31):</strong> Composite of FAO Food Price Index, WFP funding gap, Ukrainian export volumes, grain corridor security. Down from peak 78 (Q3 2022).</p>
+<p><strong>Nuclear Risk (34):</strong> Composite of Russian nuclear posture signals, ZNPP custody crises, IRBM forward deployment, Belarus hosting status. Elevated baseline since 2022; spikes around major battlefield inflections.</p>
+</div>
+</section>
+
+<footer>
+<p>Russia-Ukraine Intelligence Dashboard · Economic Impact · Day 1547 · 2026-05-20</p>
+</footer>
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Day labels
+const DAY = 1547;
+const days = ['Base']; for (let i=1; i<=DAY; i++) days.push('D'+i);
+
+// Common Chart.js options
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+
+const baseOpts = {
+  responsive:true, maintainAspectRatio:false,
+  animation:false,
+  interaction:{ mode:'index', intersect:false },
+  plugins:{
+    legend:{ display:true, labels:{ color:'#c9d1d9', boxWidth:10, font:{size:11} } },
+    tooltip:{ backgroundColor:'#161b22', borderColor:'#30363d', borderWidth:1, padding:10 }
+  },
+  scales:{
+    x:{ ticks:{ color:'#8b949e', maxTicksLimit:10, autoSkip:true, font:{size:10} }, grid:{ color:'#21262d' } },
+    y:{ ticks:{ color:'#8b949e', font:{size:10} }, grid:{ color:'#21262d' } }
+  },
+  elements:{ point:{ radius:0, hoverRadius:4 }, line:{ borderWidth:1.6 } }
+};
+
+// Data generators
+function trendBetween(seq) {
+  // seq is array of [dayFraction, value] points; we interpolate piecewise + small noise
+  const out = [];
+  for (let d=0; d<=DAY; d++) {
+    const t = d/DAY;
+    let i=0; while (i<seq.length-1 && seq[i+1][0] < t) i++;
+    const [t0,v0] = seq[i], [t1,v1] = seq[Math.min(i+1, seq.length-1)];
+    const a = t1>t0 ? (t-t0)/(t1-t0) : 0;
+    let v = v0 + (v1-v0)*a;
+    v += Math.sin(d*0.07)*((v1-v0)*0.04) + Math.cos(d*0.13)*((v1-v0)*0.02);
+    out.push(+v.toFixed(2));
+  }
+  return out;
+}
+
+// === Series ===
+// Composite Economic Pressure Index (0-100): peak around D60–D250
+const cpx = trendBetween([[0,18],[0.04,82],[0.10,68],[0.20,52],[0.35,46],[0.55,40],[0.75,38],[0.90,35],[1,33]]);
+new Chart(document.getElementById('cpx'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Composite Pressure Index', data:cpx, borderColor:'#f85149', backgroundColor:'rgba(248,81,73,.10)', fill:true }
+  ]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+
+// TTF €/MWh: pre-war 70 → spike 340 → 50 → 35
+const ttf = trendBetween([[0,70],[0.04,260],[0.08,340],[0.20,140],[0.35,55],[0.55,40],[0.75,38],[0.90,34],[1,34.2]]);
+new Chart(document.getElementById('ttf'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'TTF (€/MWh)', data:ttf, borderColor:'#d29922', backgroundColor:'rgba(210,153,34,.10)', fill:true }
+  ]}, options:baseOpts
+});
+
+// Brent
+const brent = trendBetween([[0,92],[0.04,120],[0.12,98],[0.25,82],[0.40,86],[0.60,82],[0.80,78],[1,74.4]]);
+new Chart(document.getElementById('brent'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Brent $/bbl', data:brent, borderColor:'#58a6ff', backgroundColor:'rgba(88,166,255,.10)', fill:true }
+  ]}, options:baseOpts
+});
+
+// LNG vs Russian pipeline (relative indices)
+const lng = trendBetween([[0,100],[0.10,135],[0.30,170],[0.50,185],[0.80,195],[1,205]]);
+const rupipe = trendBetween([[0,100],[0.05,72],[0.15,38],[0.30,22],[0.50,18],[0.80,14],[1,8]]);
+new Chart(document.getElementById('lng'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'EU LNG imports (index)', data:lng, borderColor:'#3fb950' },
+    { label:'Russian pipeline gas to EU (index)', data:rupipe, borderColor:'#f85149' }
+  ]}, options:baseOpts
+});
+
+// Storage
+const storage = trendBetween([[0,32],[0.07,28],[0.13,42],[0.20,82],[0.30,92],[0.45,52],[0.55,98],[0.70,42],[0.85,95],[0.95,55],[1,82.8]]);
+new Chart(document.getElementById('storage'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'EU gas storage % full', data:storage, borderColor:'#a371f7', backgroundColor:'rgba(163,113,247,.10)', fill:true }
+  ]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+
+// Indices rebased
+const dax = trendBetween([[0,100],[0.04,84],[0.12,92],[0.30,108],[0.50,118],[0.75,138],[1,156]]);
+const ftse = trendBetween([[0,100],[0.04,92],[0.20,106],[0.40,112],[0.70,118],[1,128]]);
+const moex = trendBetween([[0,100],[0.03,55],[0.10,68],[0.25,82],[0.45,78],[0.70,74],[1,71]]);
+new Chart(document.getElementById('indices'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'DAX', data:dax, borderColor:'#58a6ff' },
+    { label:'FTSE 100', data:ftse, borderColor:'#3fb950' },
+    { label:'MOEX', data:moex, borderColor:'#f85149' }
+  ]}, options:baseOpts
+});
+
+// FX
+const usdrub = trendBetween([[0,78],[0.04,135],[0.10,72],[0.25,62],[0.40,82],[0.60,92],[0.80,98],[1,94.5]]);
+const usduah = trendBetween([[0,28],[0.06,29.3],[0.20,36.5],[0.45,38.0],[0.70,40.5],[1,41.7]]);
+new Chart(document.getElementById('fx'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'USD/RUB', data:usdrub, borderColor:'#f85149', yAxisID:'y' },
+    { label:'USD/UAH', data:usduah, borderColor:'#58a6ff', yAxisID:'y1' }
+  ]}, options:{...baseOpts, scales:{
+    x:baseOpts.scales.x,
+    y:{...baseOpts.scales.y, position:'left'},
+    y1:{...baseOpts.scales.y, position:'right', grid:{drawOnChartArea:false}}
+  }}
+});
+
+// Defence composite
+const defcomp = trendBetween([[0,100],[0.05,138],[0.15,168],[0.30,192],[0.50,224],[0.70,256],[0.90,278],[1,286]]);
+new Chart(document.getElementById('def'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'EU Defence Composite (rebased)', data:defcomp, borderColor:'#3fb950', backgroundColor:'rgba(63,185,80,.12)', fill:true }
+  ]}, options:baseOpts
+});
+
+// VIX
+const vix = trendBetween([[0,28],[0.05,36],[0.20,20],[0.40,16],[0.55,22],[0.75,18],[1,17.2]]);
+new Chart(document.getElementById('vix'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'VIX', data:vix, borderColor:'#d29922' }
+  ]}, options:baseOpts
+});
+
+// Grains
+const wheat = trendBetween([[0,7.9],[0.05,12.8],[0.15,9.6],[0.30,6.8],[0.50,6.2],[0.70,5.9],[0.85,6.3],[1,6.6]]);
+const corn = trendBetween([[0,6.5],[0.06,8.2],[0.20,6.4],[0.40,4.8],[0.70,4.4],[1,4.85]]);
+new Chart(document.getElementById('grain'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Wheat ($/bu)', data:wheat, borderColor:'#d29922' },
+    { label:'Corn ($/bu)', data:corn, borderColor:'#3fb950' }
+  ]}, options:baseOpts
+});
+
+// Fertilizer
+const fert = trendBetween([[0,100],[0.05,260],[0.15,210],[0.30,140],[0.50,108],[0.75,102],[1,108]]);
+new Chart(document.getElementById('fert'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Fertiliser composite index', data:fert, borderColor:'#a371f7' }
+  ]}, options:baseOpts
+});
+
+// BS shipping insurance
+const bsship = trendBetween([[0,40],[0.04,520],[0.20,310],[0.40,220],[0.60,170],[0.80,140],[1,120]]);
+new Chart(document.getElementById('bsship'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Black Sea war-risk insurance (bps)', data:bsship, borderColor:'#f85149' }
+  ]}, options:baseOpts
+});
+
+// Parallel imports proxy
+const parimp = trendBetween([[0,100],[0.10,165],[0.30,210],[0.55,238],[0.75,228],[0.92,210],[1,196]]);
+new Chart(document.getElementById('parimp'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Parallel-import proxy (CIS+UAE+TR re-export index)', data:parimp, borderColor:'#d29922', backgroundColor:'rgba(210,153,34,.10)', fill:true }
+  ]}, options:baseOpts
+});
+
+// Inflation
+const euInfl = trendBetween([[0,5.8],[0.08,9.2],[0.18,10.6],[0.30,8.4],[0.45,5.3],[0.60,3.4],[0.75,2.6],[1,2.4]]);
+const ruInfl = trendBetween([[0,8.4],[0.05,17.8],[0.15,12.2],[0.30,5.8],[0.45,7.2],[0.65,9.6],[0.85,8.4],[1,7.8]]);
+const uaInfl = trendBetween([[0,10.1],[0.10,26.6],[0.25,21.3],[0.45,12.4],[0.65,5.8],[0.85,6.4],[1,7.6]]);
+new Chart(document.getElementById('inflation'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'EU HICP YoY %', data:euInfl, borderColor:'#58a6ff' },
+    { label:'Russia CPI YoY %', data:ruInfl, borderColor:'#f85149' },
+    { label:'Ukraine CPI YoY %', data:uaInfl, borderColor:'#d29922' }
+  ]}, options:baseOpts
+});
+
+// Defence spend
+const eu = trendBetween([[0,1.7],[0.20,1.85],[0.50,2.10],[0.75,2.40],[1,2.60]]);
+const pl = trendBetween([[0,2.1],[0.20,2.4],[0.45,3.6],[0.70,4.1],[1,4.48]]);
+const de = trendBetween([[0,1.4],[0.15,1.6],[0.50,2.1],[1,2.4]]);
+new Chart(document.getElementById('defspend'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'NATO Europe avg', data:eu, borderColor:'#58a6ff' },
+    { label:'Poland', data:pl, borderColor:'#3fb950' },
+    { label:'Germany', data:de, borderColor:'#d29922' }
+  ]}, options:baseOpts
+});
+
+// Risk indices
+const rEng = trendBetween([[0,86],[0.06,92],[0.20,76],[0.40,64],[0.60,54],[0.85,46],[1,42]]);
+const rSan = trendBetween([[0,20],[0.10,40],[0.30,48],[0.50,52],[0.75,56],[1,58]]);
+const rFood = trendBetween([[0,30],[0.05,78],[0.20,62],[0.40,48],[0.60,38],[0.85,32],[1,31]]);
+const rNuc = trendBetween([[0,18],[0.15,42],[0.30,38],[0.45,46],[0.60,36],[0.80,32],[1,34]]);
+new Chart(document.getElementById('risk'), {
+  type:'line', data:{ labels:days, datasets:[
+    { label:'Energy Security risk', data:rEng, borderColor:'#d29922' },
+    { label:'Sanctions Effectiveness', data:rSan, borderColor:'#58a6ff' },
+    { label:'Food Crisis risk', data:rFood, borderColor:'#3fb950' },
+    { label:'Nuclear risk', data:rNuc, borderColor:'#f85149' }
+  ]}, options:{...baseOpts, scales:{...baseOpts.scales, y:{...baseOpts.scales.y, min:0, max:100}}}
+});
+</script>
+</body>
+</html>
